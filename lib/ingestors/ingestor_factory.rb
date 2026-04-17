@@ -12,7 +12,10 @@ module Ingestors
         Ingestors::TessEventIngestor,
         Ingestors::ZenodoIngestor,
         Ingestors::OaiPmhIngestor,
-        Ingestors::GithubIngestor
+        Ingestors::GithubIngestor,
+        Ingestors::EventRSSIngestor,
+        Ingestors::MaterialRSSIngestor,
+        Ingestors::LitesourcesIngestor
       ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
     end
 
