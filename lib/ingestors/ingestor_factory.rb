@@ -15,7 +15,7 @@ module Ingestors
         Ingestors::GithubIngestor,
         Ingestors::EventRSSIngestor,
         Ingestors::MaterialRSSIngestor,
-        Ingestors::LitesourcesIngestor
+        Ingestors::LightsourcesEventIngestor
       ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
     end
 

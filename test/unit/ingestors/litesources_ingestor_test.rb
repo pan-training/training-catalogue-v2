@@ -112,7 +112,7 @@ class LitesourcesIngestorTest < ActiveSupport::TestCase
     end
 
     assert_operator ingestor.events.length, :>, 0
-    assert ingestor.events.all? { |event| event.title.present? && event.url.present? && event.start.present? }
+    assert(ingestor.events.all? { |event| event.title.present? && event.url.present? && event.start.present? })
 
     known_title = 'HAXPES 2026 – 11th International Conference on Hard X-ray Photoelectron Spectroscopy'
     known_url = 'https://www.diamond.ac.uk/Conference/HAXPES2026.html'

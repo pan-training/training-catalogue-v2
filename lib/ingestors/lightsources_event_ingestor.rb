@@ -2,13 +2,13 @@ require 'nokogiri'
 require 'open-uri'
 
 module Ingestors
-  class LitesourcesIngestor < Ingestor
+  class LightsourcesEventIngestor < Ingestor
     ROOT_URL = 'https://lightsources.org'.freeze
     EVENTS_PATH = '/for-users/events/'.freeze
 
     def self.config
       {
-        key: 'litesources_event',
+        key: 'lightsources_event',
         title: 'Lightsources.org Events',
         category: :events,
         user_agent: 'TeSS Bot'
@@ -35,7 +35,7 @@ module Ingestors
         event = build_event(node)
         add_event(event) if event
       rescue StandardError => e
-        @messages << "Failed to parse Litesources event block: #{e.message}"
+        @messages << "Failed to parse Lightsources event block: #{e.message}"
       end
     end
 
@@ -45,20 +45,20 @@ module Ingestors
       start_date, end_date = extract_dates(node)
 
       if title.blank? || link.blank? || start_date.nil?
-        @messages << "Skipping Litesources event due to missing required fields (title/url/start date)"
+        @messages << 'Skipping Lightsources event due to missing required fields (title/url/start date)'
         return nil
       end
 
-      description_html = node.at_css('.vsel-text')&.inner_html
+      description = convert_event_description(node.at_css('.vsel-text'))
       location = node.at_css('.vsel-meta-location span')&.text&.squish
       classes = node['class'].to_s.split
 
       OpenStruct.new(
-        title: title,
+        title:,
         url: link,
         start: start_date,
         end: end_date || start_date,
-        description: convert_description(description_html),
+        description:,
         venue: location,
         online: location.to_s.match?(/\bonline\b/i),
         event_types: map_event_types(classes),
@@ -81,6 +81,32 @@ module Ingestors
       Time.zone.parse(date_string)
     rescue ArgumentError
       nil
+    end
+
+    def convert_event_description(description_node)
+      return nil if description_node.nil?
+
+      fragment = Nokogiri::HTML.fragment(description_node.inner_html)
+
+      # Some event descriptions are wrapped in <code> blocks; unwrap those first.
+      fragment.css('code').each { |node| node.replace(node.children) }
+
+      # Keep link URLs, but strip other attributes so convert_description can detect HTML tags reliably.
+      fragment.css('*').each do |node|
+        next unless node.element?
+
+        if node.name == 'a'
+          href = node['href']
+          title = node['title']
+          node.attribute_nodes.each { |attr| node.remove_attribute(attr.name) }
+          node['href'] = href if href.present?
+          node['title'] = title if title.present?
+        else
+          node.attribute_nodes.each { |attr| node.remove_attribute(attr.name) }
+        end
+      end
+
+      convert_description(fragment.to_html)
     end
 
     def map_event_types(classes)
