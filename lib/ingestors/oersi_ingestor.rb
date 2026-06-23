@@ -1,6 +1,7 @@
 require 'nokogiri'
 require 'json'
 require 'rest-client'
+require 'uri'
 
 module Ingestors
   class OersiIngestor < Ingestor
@@ -8,6 +9,7 @@ module Ingestors
     API_ENDPOINT = "#{BASE_URL}/api/search//_msearch".freeze
     INDEX_NAME = 'oer_data_internal'.freeze
     PAGE_SIZE = 50
+    SEARCH_FIELDS = %w[name creator.name description keywords].freeze
 
     def self.config
       {
@@ -20,9 +22,10 @@ module Ingestors
 
     def read(url = nil)
       page_url = url.presence || BASE_URL
+      query_filters = parse_query_filters(page_url)
 
       begin
-        process_all_pages
+        process_all_pages(query_filters)
       rescue Exception => e
         @messages << "#{self.class.name} failed with: #{e.message}"
       end
@@ -32,13 +35,13 @@ module Ingestors
 
     private
 
-    def process_all_pages
+    def process_all_pages(query_filters)
       from = 0
       total_hits = nil
       resources_fetched = 0
 
       loop do
-        results = fetch_page(from)
+        results = fetch_page(from, query_filters)
         break unless results
 
         hits = results['hits']['hits']
@@ -61,8 +64,8 @@ module Ingestors
       end
     end
 
-    def fetch_page(from)
-      query_body = build_query(from)
+    def fetch_page(from, query_filters)
+      query_body = build_query(from, query_filters)
 
       begin
         response = post_to_api(query_body)
@@ -77,22 +80,95 @@ module Ingestors
       end
     end
 
-    def build_query(from)
+    def build_query(from, query_filters)
       # NDJSON format for Elasticsearch _msearch
-      # Filter for Text type materials only via Elasticsearch query
       index_line = { index: INDEX_NAME }.to_json
       query_line = {
-        query: {
-          match: {
-            'learningResourceType.prefLabel.en' => 'Text'
-          }
-        },
+        query: build_elasticsearch_query(query_filters),
         size: PAGE_SIZE,
         from:,
         track_total_hits: true
       }.to_json
 
       "#{index_line}\n#{query_line}\n"
+    end
+
+    def parse_query_filters(url)
+      uri = URI.parse(url)
+      params = Rack::Utils.parse_nested_query(uri.query)
+
+      {
+        search: normalize_search_value(params['search']),
+        learning_resource_types: parse_array_param(params['learningResourceType']),
+        licenses: parse_array_param(params['license']),
+        source_organizations: parse_array_param(params['sourceOrganization'])
+      }
+    rescue URI::InvalidURIError
+      {}
+    end
+
+    def normalize_search_value(value)
+      return nil if value.blank?
+
+      value.to_s.strip.gsub(/\A"|"\z/, '')
+    end
+
+    def parse_array_param(value)
+      return [] if value.blank?
+
+      raw = value.is_a?(Array) ? value.first : value
+      return [] if raw.blank?
+
+      parsed = JSON.parse(raw)
+      parsed.is_a?(Array) ? parsed.map(&:to_s).map(&:strip).reject(&:blank?) : [parsed.to_s.strip]
+    rescue JSON::ParserError
+      [raw.to_s.strip].reject(&:blank?)
+    end
+
+    def build_elasticsearch_query(query_filters)
+      must_clauses = []
+      filter_clauses = []
+
+      search = query_filters[:search]
+      if search.present?
+        must_clauses << {
+          multi_match: {
+            query: search,
+            fields: SEARCH_FIELDS,
+            type: 'best_fields'
+          }
+        }
+      end
+
+      learning_resource_types = query_filters[:learning_resource_types] || []
+      filter_clauses << { terms: { 'learningResourceType.id' => learning_resource_types } } if learning_resource_types.any?
+
+      licenses = query_filters[:licenses] || []
+      if licenses.any?
+        filter_clauses << {
+          bool: {
+            should: licenses.map { |license| { prefix: { 'license.id' => license } } },
+            minimum_should_match: 1
+          }
+        }
+      end
+
+      source_organizations = query_filters[:source_organizations] || []
+      if source_organizations.any?
+        filter_clauses << {
+          bool: {
+            should: source_organizations.map { |org| { match_phrase: { 'sourceOrganization.name' => org } } },
+            minimum_should_match: 1
+          }
+        }
+      end
+
+      return { match_all: {} } if must_clauses.empty? && filter_clauses.empty?
+
+      query = { bool: {} }
+      query[:bool][:must] = must_clauses if must_clauses.any?
+      query[:bool][:filter] = filter_clauses if filter_clauses.any?
+      query
     end
 
     def post_to_api(body)
@@ -119,6 +195,7 @@ module Ingestors
       title = source['name']&.to_s&.strip
       url = source['id']&.to_s&.strip
       description = extract_description(source)
+      licence = extract_licence(source)
 
       if title.blank? || url.blank? || description.blank?
         @messages << 'Skipping OERSI resource due to missing required fields (title/url/description)'
@@ -131,7 +208,8 @@ module Ingestors
         title: ensure_utf8(title),
         url: ensure_utf8(url),
         description: ensure_utf8(description),
-        keywords:
+        keywords:,
+        licence:
       )
     end
 
@@ -163,6 +241,12 @@ module Ingestors
         str = keyword.to_s.strip
         ensure_utf8(str)
       end.reject(&:blank?)
+    end
+
+    def extract_licence(source)
+      licence = source.dig('license', 'id')
+      normalized = ensure_utf8(licence)
+      normalized.present? ? normalized : 'notspecified'
     end
   end
 end

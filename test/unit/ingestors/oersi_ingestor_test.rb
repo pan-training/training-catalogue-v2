@@ -72,6 +72,7 @@ class OersiIngestorTest < ActiveSupport::TestCase
     open_data = ingestor.materials.find { |m| m.title == 'Introduction to Open Data' }
     refute_nil open_data
     assert_equal 'https://example.org/resources/open-data-intro', open_data.url
+    assert_equal 'https://creativecommons.org/licenses/by/4.0/', open_data.licence
     assert_includes open_data.description, 'comprehensive guide'
     assert open_data.keywords.is_a?(Array)
     assert_includes open_data.keywords, 'open data'
@@ -80,6 +81,7 @@ class OersiIngestorTest < ActiveSupport::TestCase
     digital_lit = ingestor.materials.find { |m| m.title == 'Digital Literacy Fundamentals' }
     refute_nil digital_lit
     assert_equal 'https://example.org/resources/digital-literacy', digital_lit.url
+    assert_equal 'https://creativecommons.org/licenses/by-sa/4.0/', digital_lit.licence
     assert_includes digital_lit.description, 'Essential skills'
     assert digital_lit.keywords.is_a?(Array)
     assert_includes digital_lit.keywords, 'digital literacy'
@@ -142,10 +144,39 @@ class OersiIngestorTest < ActiveSupport::TestCase
     assert(ingestor.materials.any? { |m| m.title == 'First Page Resource B' })
   end
 
-  test 'ingests Text materials from OERSI live API' do
+  test 'builds query from custom OERSI resources URL filters' do
+    ingestor = Ingestors::OersiIngestor.new
+    url = 'https://oersi.org/resources/?search=%22swedish%22&learningResourceType=%5B%22https%3A%2F%2Fw3id.org%2Fkim%2Fhcrt%2Ftext%22%5D&license=%5B%22https%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F%22%5D&sourceOrganization=%5B%22Aalto+University%22%5D'
+
+    filters = ingestor.send(:parse_query_filters, url)
+    query_json = ingestor.send(:build_query, 0, filters).split("\n")[1]
+    query_hash = JSON.parse(query_json)
+
+    assert_equal 'swedish', filters[:search]
+    assert_equal ['https://w3id.org/kim/hcrt/text'], filters[:learning_resource_types]
+    assert_equal ['https://creativecommons.org/licenses/by/'], filters[:licenses]
+    assert_equal ['Aalto University'], filters[:source_organizations]
+
+    query = query_hash['query']
+    refute_nil query['bool']
+
+    must = query['bool']['must']
+    filter = query['bool']['filter']
+
+    assert_equal 'swedish', must.first['multi_match']['query']
+    assert_equal ['https://w3id.org/kim/hcrt/text'], filter[0]['terms']['learningResourceType.id']
+
+    license_prefix = filter[1]['bool']['should'][0]['prefix']['license.id']
+    assert_equal 'https://creativecommons.org/licenses/by/', license_prefix
+
+    org_match = filter[2]['bool']['should'][0]['match_phrase']['sourceOrganization.name']
+    assert_equal 'Aalto University', org_match
+  end
+
+  test 'ingests materials from filtered OERSI URL' do
     ingestor = Ingestors::OersiIngestor.new
     source = @content_provider.sources.build(
-      url: 'https://oersi.org',
+      url: 'https://oersi.org/resources/?learningResourceType=%5B%22https%3A%2F%2Fw3id.org%2Fkim%2Fhcrt%2Ftext%22%5D',
       method: 'oersi',
       enabled: true
     )
@@ -154,11 +185,14 @@ class OersiIngestorTest < ActiveSupport::TestCase
       ingestor.read(source.url)
     end
 
-    # Verify we got Text materials
+    # Verify we got materials from the filtered URL
     assert_operator ingestor.materials.length, :>, 0
 
     # Verify all materials have required fields
     assert(ingestor.materials.all? { |m| m.title.present? && m.url.present? && m.description.present? })
+
+    # Verify at least some materials include a licence value from OERSI
+    assert(ingestor.materials.any? { |m| m.licence.present? })
 
     # Verify persistence when writing
     before_count = Material.count
@@ -173,5 +207,8 @@ class OersiIngestorTest < ActiveSupport::TestCase
     sample = Material.find_by(url: ingestor.materials.first.url)
     refute_nil sample
     assert_equal 'Another Portal Provider', sample.content_provider.title
+
+    sample_with_licence = Material.where(url: ingestor.materials.map(&:url)).where.not(licence: [nil, '', 'notspecified']).first
+    refute_nil sample_with_licence
   end
 end
