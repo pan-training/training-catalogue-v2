@@ -1,6 +1,6 @@
 ---
 name: tess-ingestor
-description: 'Implement a new TeSS event or material ingestor by scraping a website. Use when asked to add, implement, create, or write an ingestor, scraper, or event importer for a new website or data source. Covers ingestor class, unit test with stubbed HTML, and a live-network test against a known event or material.'
+description: 'Implement a new TeSS event or material ingestor by scraping a website. Use when asked to add, implement, create, or write an ingestor, scraper, or event importer for a new website or data source. Covers ingestor class, unit test with stubbed HTML, a live-network test against a known event or material, optional pan-training-ansible deployment wiring, and optionally handing off to a metadata heuristics skill when the source lacks useful metadata fields directly.'
 argument-hint: 'URL or name of the website to scrape'
 ---
 
@@ -62,13 +62,25 @@ bundle exec rails test test/unit/ingestors/<key>_ingestor_test.rb
 
 ### 5. Optional: Register in pan-training-ansible
 
-If a sibling `pan-training-ansible` repository exists and the user wants deployment wiring updated too:
+If a sibling `pan-training-ansible` repository exists and the user opts in to deployment wiring after the ingestor is finished:
 
 - copy the scraper file into `../pan-training-ansible/roles/tess/files/scrapers/`
 - extend `Add custom scrapers` in `../pan-training-ansible/roles/tess/tasks/main.yml`
 - extend `Set list of enabled scrapers` in `../pan-training-ansible/roles/tess/tasks/main.yml`
 
-Treat this as an explicit opt-in deployment step, not the default outcome of every ingestor task.
+Treat this as an explicit opt-in follow-up step, not the default outcome of every ingestor task. If deployment was not already opted in, offer it after the ingestor implementation is complete.
+
+### 6. Optional: Extend with Heuristic Metadata
+
+If the ingestor works but the source does not expose enough useful metadata directly, offer a follow-up pass using the `tess-ingestor-metadata-heuristics` skill.
+
+Use that skill to add conservative inferred metadata such as:
+- `resource_type`
+- `difficulty_level`
+- `keywords`
+- other classification fields only when the repo supports them and the source text gives a stable signal
+
+This should remain an explicit follow-up step after the base ingestor is working, just like the optional ansible integration.
 
 ---
 
