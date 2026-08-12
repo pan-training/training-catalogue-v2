@@ -78,6 +78,7 @@ Use that skill to add conservative inferred metadata such as:
 - `resource_type`
 - `difficulty_level`
 - `keywords`
+- `scientific_topics` when they can be mapped safely to supported EDAM or PaNET terms
 - other classification fields only when the repo supports them and the source text gives a stable signal
 
 This should remain an explicit follow-up step after the base ingestor is working, just like the optional ansible integration.

@@ -1,6 +1,6 @@
 ---
 name: tess-ingestor-metadata-heuristics
-description: 'Extend an existing TeSS ingestor with heuristic metadata when the source does not provide all fields directly. Use when asked to add inferred material or event metadata such as content type, difficulty level, keywords, audiences, or similar classification fields based on titles, descriptions, URLs, or file paths. Covers curated rule-based extraction, dictionary-safe values, test updates, and validation against live output quality.'
+description: 'Extend an existing TeSS ingestor with heuristic metadata when the source does not provide all fields directly. Use when asked to add inferred material or event metadata such as content type, difficulty level, keywords, scientific topics, audiences, or similar classification fields based on titles, descriptions, URLs, or file paths. Covers curated rule-based extraction, ontology-safe and dictionary-safe values, test updates, and validation against live output quality.'
 argument-hint: 'Path or name of the ingestor to extend'
 ---
 
@@ -8,7 +8,7 @@ argument-hint: 'Path or name of the ingestor to extend'
 
 ## When to Use
 - "Add metadata heuristics to this ingestor"
-- "Infer keywords / difficulty / content type from the scraped data"
+- "Infer keywords / difficulty / content type / scientific topics from the scraped data"
 - "The source does not expose enough metadata directly"
 - "Enrich the ingested materials or events with better classification"
 
@@ -49,8 +49,18 @@ Typical material fields in this repo:
 - `resource_type` as an array of dictionary keys
 - `difficulty_level` as a single dictionary key such as `notspecified`, `beginner`, `intermediate`, `advanced`
 - `keywords` as an array with concise, human-meaningful labels
+- `scientific_topics` as ontology-backed terms, not free text
 
-Do not invent new enum values without confirming the dictionary first.
+Do not invent new enum values or ontology terms without confirming the repository support first.
+
+### 2a. Handle Ontology-backed Scientific Topics Carefully
+
+If you want to populate `scientific_topics` heuristically:
+- inspect the ontology support in the repo, not just the field name
+- map only to supported ontology labels or URIs that the application can resolve
+- prefer a curated mapping from source phrases to ontology terms
+
+In this repo, `scientific_topics` supports both EDAM and PaNET. Choose the ontology based on topic fit: EDAM for biology, bioinformatics, and broader life-science subjects; PaNET for photon, neutron, physics, and experimental-technique subjects. You can find the ontology RDF files on config/ontologies.
 
 ### 3. Add Focused Heuristic Methods
 
@@ -58,11 +68,14 @@ Add small helper methods near the ingestor logic, for example:
 - `detect_content_type(...)`
 - `detect_difficulty_level(...)`
 - `extract_keywords(...)`
+- `detect_scientific_topics(...)`
 
 Each method should:
 - derive from a narrow set of input fields
 - use clear conditional rules
 - return conservative values when signals are weak
+
+For ontology-backed fields, return labels or URIs in the format the receiving model already accepts, and verify they resolve.
 
 ### 4. Prefer Curated Keywords Over Token Scanning
 
@@ -89,11 +102,15 @@ Prefer a few explicit regex or substring checks over complex scoring systems.
 
 If a rule is hard to justify from the source text, do not add it.
 
+For scientific topics especially, avoid broad concept inflation. One or two clearly supported ontology terms is better than a long speculative list.
+
 ### 6. Update Tests
 
 Extend the ingestor unit test to assert metadata on at least:
 - one representative normal entry
 - one entry that exercises a more specific heuristic branch if available
+
+If adding scientific topics, assert the expected resolved topic labels or URIs in the same way the model stores them.
 
 For live tests, assert only stable metadata that is unlikely to drift.
 
@@ -121,6 +138,7 @@ Then inspect live samples with a Rails runner and look at the generated metadata
 - Curated keyword rules were better than generic token extraction.
 - Difficulty should fall back to `notspecified` when the signal is weak.
 - Content type should use existing TeSS material type keys only.
+- Scientific topics should be mapped conservatively to ontology terms the app actually resolves; in this repo that includes both EDAM and PaNET, so choose the ontology that best matches the subject domain.
 
 ## Optional Follow-up
 

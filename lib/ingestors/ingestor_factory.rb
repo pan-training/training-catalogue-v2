@@ -15,13 +15,9 @@ module Ingestors
         Ingestors::GithubIngestor,
         Ingestors::EventRSSIngestor,
         Ingestors::MaterialRSSIngestor,
-<<<<<<< HEAD
-        Ingestors::LightsourcesEventIngestor
-      ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
-=======
+        Ingestors::LightsourcesEventIngestor,
         Ingestors::YoutubeIngestor
-      ] + taxila_ingestors + llm_ingestors + heptraining_ingestors
->>>>>>> add_panet
+      ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
     end
 
     def self.taxila_ingestors
