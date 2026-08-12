@@ -4,6 +4,7 @@
 <%= display_attribute(resource, :licence) { |value| licence_name_for_abbreviation(value) } if resource.respond_to?(:licence) %>
 <%= display_attribute(resource, :contact) if resource.respond_to?(:contact) %>
 <%= display_attribute(resource, :keywords) { |values| values.join(', ') } %>
+<%= display_attribute(resource, :difficulty_level) { |value| display_difficulty_level(value) } if resource.respond_to?(:difficulty_level) %>
 
 <% if resource.is_a?(Material) %>
   <%= display_attribute(resource, :fields) { |values| values.join(', ') } %>
@@ -19,6 +20,7 @@
   <%= display_attribute(resource, :date_created) %>
   <%= display_attribute(resource, :date_modified) %>
   <%= display_attribute(resource, :date_published) %>
+  <div class="font-size-lg"><%= display_difficulty_level(resource) %></div>
 <% end -%>
 
 <% if resource.is_a?(Event) %>
@@ -61,9 +63,12 @@
 
 <%= display_people(resource, :authors) if resource.respond_to?(:authors) %>
 <%= display_people(resource, :contributors) if resource.respond_to?(:contributors) %>
+<%= display_people(resource, :instructors) if resource.respond_to?(:instructors) %>
 <%= display_attribute(resource, :remote_created_date) if resource.respond_to?(:remote_created_date) %>
 <%= display_attribute(resource, :remote_updated_date) if resource.respond_to?(:remote_updated_date) %>
-<%= display_attribute(resource, :scientific_topics) { |values| values.map { |x| x.preferred_label }.join(', ') } %>
+<%= display_attribute(resource, :scientific_topics) { 
+  |values| safe_join(values.map { |x| link_to(x.preferred_label, x.uri, target: '_blank') }, ', ') 
+} %>
 
 <% if resource.is_a?(LearningPath) %>
   <%= display_attribute(resource, :status) { |value| material_status_title_for_label(value) } %>
@@ -73,5 +78,7 @@
 <% end %>
 
 <% if resource.respond_to?(:operations) -%>
-  <%= display_attribute(resource, :operations) { |values| values.map { |x| x.preferred_label }.join(', ') } %>
+  <%= display_attribute(resource, :operations) { 
+    |values| safe_join(values.map { |x| link_to(x.preferred_label, x.uri, target: '_blank') }, ', ') 
+  } %>
 <% end %>

@@ -277,9 +277,11 @@ ul.unstyled {
   @include unstyled-ul;
 }
 
-.nav-simple {
+.nav-simple,
+.nav-simple ul {
   margin: 0;
   list-style: outside none none;
+  padding-left: 0;
   padding-bottom: 0;
 }
 
@@ -353,6 +355,67 @@ ul.unstyled {
   .facet-count {
     color: #999;
     padding-left: 5px;
+  }
+}
+
+.facet-option-button {
+  border: none;
+  background: none;
+  padding: 7px 20px 7px 20px;
+  width: 100%;
+  transition: 300ms;
+
+  &:hover {
+    background-color: #e6e6e6;
+    border-color: #adadad;
+  }
+
+  .count {
+    color: #999;
+    padding-left: 5px;
+    margin-left: auto;
+  }
+
+  .value {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.facet-option-button-selected {
+  border: none;
+  background-color: #eee;
+  color: #047EAA;
+  padding: 7px 20px 7px 20px;
+  width: 100%;
+  transition: 300ms;
+
+  .glyphicon-remove {
+    margin-left: auto;
+  }
+
+  .value {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.boolean-facet-button {
+  border: none;
+  background: none;
+  transition: 300ms;
+  display: grid;
+  grid-template-columns: min-content auto;
+  margin-left: 9px;
+
+  &:hover .slider {
+    background-color: #047EAA;
+  }
+
+  .boolean-facet-label {
+    text-align: left;
   }
 }
 
@@ -808,6 +871,11 @@ input[type=checkbox].field-lock + label:before,
   margin: 15px;
 }
 
+.masonry-brick .space-logo {
+  padding: .5em;
+  border-radius: 4px;
+}
+
 .list-card {
   @include floating-card;
   border-radius: 8px;
@@ -886,10 +954,11 @@ input[type=checkbox].field-lock + label:before,
 
 .embedded-content {
   margin: 2em auto;
+  display: flex;
+  justify-content: center;
 
   iframe {
     display: block;
-    margin: auto;
   }
 }
 
@@ -1110,4 +1179,8 @@ td.day .calendar-text {
   margin: 12px 10px;
   display: flex;
   justify-content: center;
+}
+
+.tag-topic, .tag-operation {
+  text-decoration: none;
 }

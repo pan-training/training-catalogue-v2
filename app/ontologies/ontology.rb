@@ -6,6 +6,20 @@ class Ontology
     @query_cache = {}
   end
 
+  def uri
+    # Must implement in subclass ...
+    raise NotImplementedError
+  end
+
+  def scoped_lookup_by_name_or_synonym(name, subset = :_)
+    # Must implement in subclass ...
+    raise NotImplementedError
+  end
+
+  def term_uri_matches?(uri)
+    uri.starts_with?(self.uri)
+  end
+
   def lookup(uri)
     @term_cache[RDF::URI(uri)] ||= fetch(uri)
   end
@@ -78,6 +92,8 @@ class Ontology
   end
 
   def cache_path
-    "#{path}--linkeddata-#{Gem.loaded_specs["linkeddata"].version}.cache"
+    stat = File.exist?(path) ? File.stat(path) : nil
+    file_signature = stat ? "#{stat.mtime.to_i}-#{stat.size}" : 'missing'
+    "#{path}-#{file_signature}--linkeddata-#{Gem.loaded_specs["linkeddata"].version}.cache"
   end
 end

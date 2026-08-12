@@ -30,7 +30,7 @@
                     title: t('materials.hints.resource_type'), visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
 
   <!-- Field: Scientific Topics -->
-  <%= f.autocompleter :scientific_topics, url: edam_topics_path, template: 'autocompleter/term',
+  <%= f.autocompleter :scientific_topics, url: ontologies_topics_path, template: 'autocompleter/term',
                       id_field: :uri, label_field: :preferred_label,
                       visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
 
@@ -74,8 +74,17 @@
   <%= render partial: "common/people_form", locals: { f: f, field_name: 'contributors', role: 'contributor' } %>
 
   <!-- Field: Target Audience -->
-  <%= f.multi_input :target_audience, label: 'Target audiences', errors: @material.errors[:target_audience],
-                    title: t('events.hints.targets'), visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
+  <% if TeSS::Config.feature['controlled_vocabulary_vars'].include? 'target_audience' %>
+    <%= f.dropdown :target_audience,
+                  options: TargetAudienceDictionary.instance.options_for_select,
+                  label: 'Target audiences',
+                  errors: @material.errors[:target_audience],
+                  title: t('events.hints.targets'),
+                  visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
+  <% else %>
+    <%= f.multi_input :target_audience, label: 'Target audiences', errors: @material.errors[:target_audience],
+                      title: t('events.hints.targets'), visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
+  <% end %>
 
   <!-- Field: Prerequisites -->
   <%= f.input :prerequisites, as: :markdown_area, field_lock: true,
@@ -84,7 +93,7 @@
 
   <!-- Field: Level -->
   <%= f.input :difficulty_level, collection: DifficultyDictionary.instance.options_for_select,
-              label: 'Competency level', prompt: 'Select a difficulty level...', field_lock: true,
+              prompt: 'Select a difficulty level...', field_lock: true,
               errors: @material.errors[:difficulty_level], input_html: { title: t('materials.hints.difficulty') },
               visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
 
@@ -132,7 +141,7 @@
   %>
 
   <!-- Operations: check disabled -->
-  <%= f.autocompleter :operations, url: edam_operations_path, template: 'autocompleter/term',
+  <%= f.autocompleter :operations, url: ontologies_operations_path, template: 'autocompleter/term',
                       id_field: :uri, label_field: :preferred_label, visibility_toggle: TeSS::Config.feature['disabled'] %>
 
   <!-- Field: External Resources -->
