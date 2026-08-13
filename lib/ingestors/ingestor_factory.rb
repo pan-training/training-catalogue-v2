@@ -16,6 +16,7 @@ module Ingestors
         Ingestors::EventRSSIngestor,
         Ingestors::MaterialRSSIngestor,
         Ingestors::LightsourcesEventIngestor,
+        Ingestors::DaphneEventIngestor,
         Ingestors::YoutubeIngestor
       ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
     end
