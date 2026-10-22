@@ -17,8 +17,9 @@ module Ingestors
         Ingestors::MaterialRSSIngestor,
         Ingestors::LightsourcesEventIngestor,
         Ingestors::DaphneEventIngestor,
+        Ingestors::DaphneLectureSeriesEventIngestor,
         Ingestors::YoutubeIngestor
-      ] + taxila_ingestors + llm_ingestors + heptraining_ingestors + pantraining_ingestors
+      ] + taxila_ingestors + llm_ingestors + heptraining_ingestors
     end
 
     def self.taxila_ingestors
