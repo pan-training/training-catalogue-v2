@@ -18,7 +18,8 @@ module Ingestors
         Ingestors::LightsourcesEventIngestor,
         Ingestors::DaphneEventIngestor,
         Ingestors::DaphneLectureSeriesEventIngestor,
-        Ingestors::YoutubeIngestor
+        Ingestors::YoutubeIngestor,
+        Ingestors::CdsVideosIngestor
       ] + taxila_ingestors + llm_ingestors + heptraining_ingestors
     end
 

@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :groups
   concern :collaboratable do
     resources :collaborations, only: [:create, :destroy, :index, :show]
   end
@@ -64,6 +65,7 @@ Rails.application.routes.draw do
     collection do
       get :count
       get :calendar, format: %i[js html]
+      get :event_time_data
       post :preview
     end
     member do
