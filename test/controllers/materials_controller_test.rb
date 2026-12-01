@@ -1843,21 +1843,19 @@ class MaterialsControllerTest < ActionController::TestCase
     end
   end
 
-  # Standard facets are rendered as form controls (not links), so there is no
-  # href to obfuscate for them. Link-based facets are still obfuscated.
-  test 'filters are rendered as form controls' do
+  test 'filters can be obfuscated' do
     Material.stub(:search_and_filter, MockSearch.new(Material.all)) do
       with_settings(solr_enabled: true, obfuscate_filters: false) do
         get :index
 
-        assert_select 'button.facet-option[name=?][value=?]', 'target_audience[]', 'Fish'
-        assert_select 'a.facet-option[href=?]', materials_path(target_audience: 'Fish'), count: 0
+        assert_select 'a.facet-option[href=?]', materials_path(target_audience: 'Fish')
+        assert_select 'span.facet-option', count: 0
       end
 
       with_settings(solr_enabled: true, obfuscate_filters: true) do
         get :index
 
-        assert_select 'button.facet-option[name=?][value=?]', 'target_audience[]', 'Fish'
+        assert_select 'a.facet-option[href=?]', materials_path(target_audience: 'Fish'), count: 0
         assert_select 'span.facet-option[data-filter-link]'
       end
     end
