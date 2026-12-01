@@ -68,4 +68,8 @@ class GlobalSpace
   def registration_enabled?
     false
   end
+
+  def ==(other)
+    other.is_a?(self.class)
+  end
 end

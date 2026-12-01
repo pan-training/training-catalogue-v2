@@ -19,7 +19,7 @@
   <li class="toggle-wrap mb-2 nav-item">
     <button type="submit" class="boolean-facet-button">
       <label class="toggle">
-        <input type="checkbox" name="<%= facet_field %>" value="true">
+        <input type="checkbox" name="<%= facet_field %>" value="true" <%= 'disabled' if filter_limit_reached? -%>>
         <span class="slider round"></span>
       </label>
       <span class="boolean-facet-label"><%= enable_text %></span>
