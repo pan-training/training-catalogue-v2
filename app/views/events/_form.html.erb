@@ -39,15 +39,19 @@
   <%= f.input :description, as: :markdown_area, input_html: { rows: '5', title: t('events.hints.description') },
               field_lock: true %>
 
-  <!-- Field: Start -->
-  <%= f.input :start, as: :datetime_picker, field_lock: true, input_html: { title: t('events.hints.start') } %>
-
-  <!-- Field: End -->
-  <%= f.input :end, as: :datetime_picker, field_lock: true, input_html: { title: t('events.hints.end') } %>
-
   <!-- Field: Timezone -->
   <%= f.input :timezone, as: :time_zone, field_lock: true, priority: priority_time_zones,
               input_html: { class: 'js-select2', title: t('events.hints.timezone') } %>
+
+  <%# We need to assume that these start/end times are in the selected timezone.
+    # This will need some shifting in the controller when saving, and some unshifting when loading %>
+  <!-- Field: Start -->
+  <%= f.input :start, as: :datetime_picker, field_lock: true, label: t('events.labels.start'),
+      input_html: { title: t('events.hints.start') } %>
+
+  <!-- Field: End -->
+  <%= f.input :end, as: :datetime_picker, field_lock: true, label: t('events.labels.end'),
+      input_html: { title: t('events.hints.end') } %>
 
   <!-- Field: Duration -->
   <%= f.input :duration, as: :string, input_html: { title: t('events.hints.duration') } %>
@@ -105,7 +109,15 @@
   <% end %>
 
   <!-- Field: Target Audience -->
-  <%= f.multi_input :target_audience, errors: @event.errors[:target_audience], title: t('events.hints.targets') %>
+  <% if TeSS::Config.feature['controlled_vocabulary_vars'].include? 'target_audience' %>
+    <%= f.dropdown :target_audience,
+                  options: TargetAudienceDictionary.instance.options_for_select,
+                  label: 'Target audiences',
+                  errors: @event.errors[:target_audience],
+                  title: t('events.hints.targets') %>
+  <% else %>
+    <%= f.multi_input :target_audience, errors: @event.errors[:target_audience], title: t('events.hints.targets') %>
+  <% end %>
 
   <!-- Field: Topics -->
   <% if !TeSS::Config.feature['disabled'].include? 'topics' %>
@@ -166,6 +178,12 @@
   <% if !TeSS::Config.feature['disabled'].include? 'sponsors' %>
     <%= f.multi_input :sponsors, errors: @event.errors[:sponsors], hint: t('events.hints.sponsors') %>
   <% end %>
+
+  <!-- Field: Contributors -->
+  <%= render partial: "common/people_form", locals: { f: f, field_name: 'contributors', role: 'contributor' } %>
+
+  <!-- Field: Instructors -->
+  <%= render partial: "common/people_form", locals: { f: f, field_name: 'instructors', role: 'instructor' } %>
 
   <div class="form-group">
     <%= f.submit(class: 'btn btn-primary') %>

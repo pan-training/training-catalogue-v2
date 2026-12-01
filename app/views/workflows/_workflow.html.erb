@@ -1,4 +1,5 @@
 <li class="masonry-brick media-item long">
+  <%= space_tag(workflow) %>
   <%= link_to workflow, class: 'link-overlay' do %>
     <div class="masonry-brick-heading">
       <div class="masonry-icons">
@@ -10,6 +11,11 @@
         <%= title_with_privacy(workflow) %>
       </h4>
     </div>
+
+    <% competency = display_difficulty_level(workflow.difficulty_level) %>
+    <% if competency %>
+      <div class="font-size-lg"><%= competency %></div>
+    <% end %>
 
     <div class="markdown-description">
       <%= render_sanitized_markdown truncate(workflow.description, length: 300, separator: ' ') %>

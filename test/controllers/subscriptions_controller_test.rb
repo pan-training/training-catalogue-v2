@@ -37,8 +37,24 @@ class SubscriptionsControllerTest < ActionController::TestCase
     assert_equal 'fish', assigns(:subscription).query
     assert_equal ['country'], assigns(:subscription).facets.keys
     assert_equal 'Finland', assigns(:subscription).facets['country']
+    assert_nil assigns(:subscription).space
 
     assert_redirected_to subscriptions_path
+  end
+
+  test 'should create a new subscription scoped to the current space' do
+    with_host(spaces(:plants).host) do
+      sign_in users(:regular_user)
+      with_settings(feature: { 'spaces' => true }) do
+        assert_difference('Subscription.count') do
+          post :create, params: { subscription: { frequency: 'weekly', subscribable_type: 'Event' }, q: 'flowers' }
+        end
+      end
+
+      assert_equal spaces(:plants), assigns(:subscription).space
+
+      assert_redirected_to subscriptions_path
+    end
   end
 
   test 'should not include junk params in new subscription' do
@@ -95,7 +111,7 @@ class SubscriptionsControllerTest < ActionController::TestCase
     assert_response :forbidden
   end
 
-  test 'should delete a subscription via unsubcribe link' do
+  test 'should delete a subscription via unsubscribe link' do
     sub = subscriptions(:daily_subscription)
 
     assert_difference('Subscription.count', -1) do
@@ -105,7 +121,7 @@ class SubscriptionsControllerTest < ActionController::TestCase
     assert_response :success
   end
 
-  test 'should not delete a subscription via unsubcribe link with invalid code' do
+  test 'should not delete a subscription via unsubscribe link with invalid code' do
     sub = subscriptions(:daily_subscription)
     sub2 = subscriptions(:weekly_subscription)
 

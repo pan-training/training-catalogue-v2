@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :groups
   concern :collaboratable do
     resources :collaborations, only: [:create, :destroy, :index, :show]
   end
@@ -50,6 +51,8 @@ Rails.application.routes.draw do
 
   get 'static/home'
 
+  get 'sitemap.xml' => 'sitemaps#index', format: false
+
   resources :users, only: [:show, :index, :edit, :create, :update, :destroy] do
     resource :ban, only: [:create, :new, :destroy]
   end
@@ -62,6 +65,7 @@ Rails.application.routes.draw do
     collection do
       get :count
       get :calendar, format: %i[js html]
+      get :event_time_data
       post :preview
     end
     member do

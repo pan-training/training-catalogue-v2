@@ -225,10 +225,10 @@ class ScraperTest < ActiveSupport::TestCase
       scraper.run
     end
 
-    assert logfile_contains(logfile, 'Run Scraper failed with')
-    assert logfile_contains(logfile, 'in `block in run')
-    assert logfile_contains(logfile, 'in `map')
-    assert logfile_contains(logfile, 'in `run')
+    assert logfile_contains(logfile, 'Run Scraper failed with: unknown attribute')
+    assert logfile_contains(logfile, "in 'block in Scraper#run'")
+    assert logfile_contains(logfile, "in 'Array#map'")
+    assert logfile_contains(logfile, "in 'Scraper#run'")
   end
 
   test 'does not scrape disabled or unapproved sources' do
@@ -313,7 +313,7 @@ class ScraperTest < ActiveSupport::TestCase
     assert_equal 'bioschemas', parameters[:method]
     assert_equal 'https://somewhere.com/stuff', parameters[:url]
     parameter_update_activities = new_activities.select { |a| a.key == 'event.update_parameter' }
-    assert_equal 8, parameter_update_activities.count
+    assert_equal 9, parameter_update_activities.count
   end
 
   def set_up_event_check
