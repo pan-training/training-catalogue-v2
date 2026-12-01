@@ -7,22 +7,22 @@
 <%# Display all filter links %>
 <% if @facet_params.include?(facet_field)  %>
   <li class="toggle-wrap mb-2 nav-item">
-    <button type="submit" class="boolean-facet-button">
+    <%= remove_filter_link(facet_field, 'true') do %>
       <label class="toggle">
-        <input type="checkbox" checked name="<%= facet_field %>" value="true">
+        <input type="checkbox" checked>
         <span class="slider round"></span>
       </label>
-      <span class="boolean-facet-label"><%= disable_text %></span>
-    </button>
+      <%= disable_text %>
+    <% end %>
   </li>
 <% else %>
   <li class="toggle-wrap mb-2 nav-item">
-    <button type="submit" class="boolean-facet-button">
+    <%= filter_link(facet_field, 'true', count) do %>
       <label class="toggle">
-        <input type="checkbox" name="<%= facet_field %>" value="true" <%= 'disabled' if filter_limit_reached? -%>>
+        <input type="checkbox" <%= 'disabled' if filter_limit_reached? -%>>
         <span class="slider round"></span>
       </label>
-      <span class="boolean-facet-label"><%= enable_text %></span>
-    </button>
+      <%= enable_text %>
+    <% end %>
   </li>
 <% end %>

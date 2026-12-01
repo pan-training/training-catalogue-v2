@@ -26,11 +26,9 @@ ul.unstyled {
   @include unstyled-ul;
 }
 
-.nav-simple,
-.nav-simple ul {
+.nav-simple {
   margin: 0;
   list-style: outside none none;
-  padding-left: 0;
   padding-bottom: 0;
 }
 
@@ -104,67 +102,6 @@ ul.unstyled {
   .facet-count {
     color: #999;
     padding-left: 5px;
-  }
-}
-
-.facet-option-button {
-  border: none;
-  background: none;
-  padding: 7px 20px 7px 20px;
-  width: 100%;
-  transition: 300ms;
-
-  &:hover {
-    background-color: #e6e6e6;
-    border-color: #adadad;
-  }
-
-  .count {
-    color: #999;
-    padding-left: 5px;
-    margin-left: auto;
-  }
-
-  .value {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-.facet-option-button-selected {
-  border: none;
-  background-color: #eee;
-  color: #047EAA;
-  padding: 7px 20px 7px 20px;
-  width: 100%;
-  transition: 300ms;
-
-  .glyphicon-remove {
-    margin-left: auto;
-  }
-
-  .value {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-.boolean-facet-button {
-  border: none;
-  background: none;
-  transition: 300ms;
-  display: grid;
-  grid-template-columns: min-content auto;
-  margin-left: 9px;
-
-  &:hover .slider {
-    background-color: #047EAA;
-  }
-
-  .boolean-facet-label {
-    text-align: left;
   }
 }
 

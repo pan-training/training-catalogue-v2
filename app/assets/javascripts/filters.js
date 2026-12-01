@@ -1,25 +1,19 @@
 const N_FILTERS = 5;
 
 document.addEventListener("turbolinks:load", function() {
-    $('.facet-details').on('toggle', function() {
-        syncFilterCategory($(this).closest('.sidebar-group'), 200);
+    $('.filter-heading').click(function(e) {
+        var $el = $(this)
+        if ($el.hasClass('filter-heading-active')) {
+            collapseFilterCategory($el.parent().parent(), 200);
+        } else {
+            expandFilterCategory($el.parent().parent(), 200);
+        }
     });
 
-    $('.sidebar-group').each(function() {
-        let $group = $(this);
-        let $details = $group.find('.facet-details').first();
-
-        $details.prop('open', $group.find('.nav-item.active').length > 0);
-        syncFilterCategory($group);
-    });
-
-    $('.boolean-facet-button').on("click", function () {
-        var $checkbox = $(this).find("input[type='checkbox']");
-        $checkbox.prop("checked", !($checkbox.prop("checked")));
-    });
-
-    $('.facet-option-button-selected').on("click", function (e) {
-        $(this).closest('.facet-option-button-selected-container').find('input').prop("disabled", true);
+    $('.sidebar-group .nav-item').each(function() {
+        if ($(this).hasClass("active")) {
+            expandFilterCategory($(this).parent());
+        }
     });
 
     // Turn obfuscated filter links into real ones
@@ -40,14 +34,6 @@ document.addEventListener("turbolinks:load", function() {
         element.replaceWith(a);
     });
 });
-
-function syncFilterCategory($el, timing = 0) {
-    if ($el.find('.facet-details').prop('open')) {
-        expandFilterCategory($el, timing);
-    } else {
-        collapseFilterCategory($el, timing);
-    }
-}
 
 function updateShowMore($el) {
     $el.find('.expand-filters > a').off('click');
