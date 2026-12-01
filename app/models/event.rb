@@ -1,6 +1,9 @@
 require 'icalendar'
 require 'rails/html/sanitizer'
 require 'redis'
+require 'json/ld'
+require 'rdf'
+require 'rdf/rdfxml'
 
 class Event < ApplicationRecord
   include PublicActivity::Common
@@ -161,6 +164,8 @@ class Event < ApplicationRecord
   validates :presence, inclusion: { in: presences.keys, allow_blank: true }
   validates :keywords, length: { maximum: 20 }
   validate :allowed_url
+  validates :origin_uri, url: { allow_blank: true }
+
   clean_array_fields(:keywords, :fields, :event_types, :target_audience,
                      :eligibility, :host_institutions, :sponsors)
   update_suggestions(:keywords, :target_audience, :host_institutions)
@@ -190,11 +195,11 @@ class Event < ApplicationRecord
   end
 
   def start_local
-    set_to_local start
+    set_to_local(start)
   end
 
   def end_local
-    set_to_local self.end
+    set_to_local(self.end)
   end
 
   def started?
@@ -392,7 +397,7 @@ class Event < ApplicationRecord
       redis = Redis.new(url: TeSS::Config.redis_url)
       if redis.exists?(location)
         self.latitude, self.longitude = JSON.parse(redis.get(location))
-        Rails.logger.info("Re-using: #{location}")
+        Rails.logger.info("Reusing: #{location}")
       end
     rescue Redis::BaseError => e
       raise e unless Rails.env.production?
@@ -495,18 +500,76 @@ class Event < ApplicationRecord
 
     events = []
     events_left = true
-    while events_left && (events.length < count) do
+    while events_left && (events.length < count)
       events_left = false
       provider_events.each_value do |p_events|
-        if p_events.any?
-          events << p_events.shift
-          break if events.length == count
-          events_left ||= p_events.any?
-        end
+        next unless p_events.any?
+
+        events << p_events.shift
+        break if events.length == count
+
+        events_left ||= p_events.any?
       end
     end
 
     events
+  end
+
+  def to_rdf
+    jsonld_str = to_bioschemas[0].to_json
+
+    graph = RDF::Graph.new
+    JSON::LD::Reader.new(jsonld_str) do |reader|
+      reader.each_statement { |stmt| graph << stmt }
+    end
+
+    rdfxml_str = graph.dump(:rdfxml, prefixes: { sdo: 'http://schema.org/', dc: 'http://purl.org/dc/terms/' })
+    rdfxml_str.sub(/\A<\?xml.*?\?>\s*/, '') # remove XML declaration because this is used inside OAI-PMH response
+  end
+
+  def to_oai_dc
+    xml = ::Builder::XmlMarkup.new
+    xml.tag!('oai_dc:dc',
+             'xmlns:oai_dc' => 'http://www.openarchives.org/OAI/2.0/oai_dc/',
+             'xmlns:dc' => 'http://purl.org/dc/elements/1.1/',
+             'xmlns:xsi' => 'http://www.w3.org/2001/XMLSchema-instance',
+             'xsi:schemaLocation' => 'http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd') do
+      xml.tag!('dc:title', title)
+      xml.tag!('dc:description', description)
+      xml.tag!('dc:creator', organizer) if organizer.present?
+      instructors.each { |c| xml.tag!('dc:creator', c.display_name) }
+      contributors.each { |c| xml.tag!('dc:contributor', c.display_name) }
+      xml.tag!('dc:publisher', contact) if contact.present?
+
+      xml.tag!('dc:format', 'text/html')
+      xml.tag!('dc:language', language) if language.present?
+
+      [start, self.end].compact.each do |d|
+        xml.tag!('dc:date', d.iso8601)
+      end
+
+      xml.tag!('dc:identifier', url)
+
+      (keywords + scientific_topics.map(&:uri) + operations.map(&:uri)).each do |s|
+        xml.tag!('dc:subject', s)
+      end
+
+      xml.tag!('dc:type', 'http://purl.org/dc/dcmitype/Event')
+      xml.tag!('dc:type', 'https://schema.org/Event')
+      xml.tag!('dc:type', presence.to_s + ' event')
+
+      xml.tag!('dc:relation', "#{TeSS::Config.base_url}#{Rails.application.routes.url_helpers.event_path(self)}")
+      xml.tag!('dc:relation', content_provider.url) if content_provider&.url
+      materials.each do |m|
+        if m.doi.present?
+          doi_iri = m.doi.start_with?('http://', 'https://') ? m.doi : "https://doi.org/#{m.doi}"
+          xml.tag!('dc:relation', doi_iri)
+        else
+          xml.tag!('dc:relation', m.url)
+        end
+      end
+    end
+    xml.target!
   end
 
   private
@@ -526,8 +589,12 @@ class Event < ApplicationRecord
   end
 
   def set_to_local(datetime)
-    datetime.asctime.in_time_zone(timezone)
-  rescue StandardError
+    # Fallback to UTC when no timezone
+    return datetime&.in_time_zone unless timezone
+
+    time = datetime&.in_time_zone(timezone)
+    return time if time
+
     datetime
   end
 
