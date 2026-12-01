@@ -29,7 +29,8 @@ module ApplicationHelper
     private: { icon: 'fa-eye-slash', message: 'This resource is private' },
     missing: { icon: 'fa-chain-broken', message: 'This resource has been offline for over three days' },
     check: { icon: 'fa-check', message: 'This resource is enabled' },
-    cross: { icon: 'fa-times', message: 'This resource has been disabled' }
+    cross: { icon: 'fa-times', message: 'This resource has been disabled' },
+    exchanged: { icon: 'fa-exchange', message: 'This resource originated from another TeSS registry' },
   }.freeze
 
   # Countries that have priority in the country selection menu. Using ISO 3166-1 Alpha2 code.
@@ -91,6 +92,11 @@ module ApplicationHelper
     elsif event.expired?
       "<span class='event-expired-icon pull-right'>#{icon_for(:expired, size)}</span>".html_safe
     end
+  end
+
+  def exchange_icon(resource, size = nil)
+    return unless resource.origin_uri.present?
+    "<span class='exchange-icon pull-right'>#{icon_for(:exchanged, size)}</span>".html_safe
   end
 
   def icon_for(type, size = nil, options = {})
@@ -699,15 +705,14 @@ module ApplicationHelper
     "themes/#{params[:theme_preview] || current_space&.theme || TeSS::Config.site['default_theme'] || 'default'}"
   end
 
-  def omniauth_login_link(provider, config)
+  def omniauth_login_link(provider, config, html_options = {})
     params = Space.current_space&.default? ? {} : { space_id: Space.current_space.id }
-    link_to(
-      t('authentication.omniauth.log_in_with',
-        provider: config.options[:label] ||
-                  t("authentication.omniauth.providers.#{provider}", default: provider.to_s.titleize)),
-      omniauth_authorize_path('user', provider, **params),
-      method: :post
-    )
+    label = t('authentication.omniauth.log_in_with',
+              provider: config.options[:label] ||
+                        t("authentication.omniauth.providers.#{provider}", default: provider.to_s.titleize))
+
+    link_to(capture { block_given? ? yield : label }, omniauth_authorize_path('user', provider, **params),
+            { method: :post }.merge(html_options))
   end
 
   def per_page_options_for_select
