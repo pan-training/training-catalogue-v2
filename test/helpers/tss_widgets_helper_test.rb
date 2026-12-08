@@ -41,6 +41,17 @@ class TssWidgetsHelperTest < ActionView::TestCase
     end
   end
 
+  test 'entity info data uses the ontology matching the term URI' do
+    config = @config.merge('ontology_ids' => { 'http://purl.org/pan-science/PaNET/' => 'panet' })
+    panet_term = OpenStruct.new(uri: 'http://purl.org/pan-science/PaNET/PaNET2020044',
+                                preferred_label: 'emission momentum')
+
+    TeSS::Config.stub(:tss_widgets, config) do
+      assert_equal 'panet', tss_entity_info_data(panet_term)[:tss_ontology_id]
+      assert_equal 'edam', tss_entity_info_data(@term)[:tss_ontology_id]
+    end
+  end
+
   test 'config tag exposes the widget configuration and asset URLs' do
     TeSS::Config.stub(:tss_widgets, @config) do
       html = tss_widgets_config_tag

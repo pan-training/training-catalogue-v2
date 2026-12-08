@@ -197,6 +197,8 @@
       return;
     }
 
+    var ontologyId = trigger.getAttribute('data-tss-ontology-id') || cfg.ontologyId;
+
     var element = getPopover();
 
     if (renderedIri === iri && widgetContainer) {
@@ -223,7 +225,7 @@
       window.ts4nfdiWidgets.createMetadata({
         api: cfg.api,
         iri: iri,
-        ontologyId: cfg.ontologyId,
+        ontologyId: ontologyId,
         entityType: cfg.entityType,
         useLegacy: cfg.useLegacy,
         parameter: '',

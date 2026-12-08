@@ -31,6 +31,14 @@ class PanetOntologyTest < ActiveSupport::TestCase
     assert_equal 'electron emission', term.preferred_label
   end
 
+  test 'should be available through the ontology registry' do
+    term = OntologyRegistry.lookup_term('http://purl.org/pan-science/PaNET/PaNET01124')
+
+    assert term
+    assert_equal 'small angle scattering', term.preferred_label
+    assert_includes OntologyRegistry.topics.map(&:preferred_label), 'small angle scattering'
+  end
+
   test 'should include small angle scattering in topics subset' do
     term = Panet::Ontology.instance.lookup_by_name('small angle scattering')
 

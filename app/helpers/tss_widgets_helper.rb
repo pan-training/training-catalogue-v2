@@ -8,7 +8,15 @@ module TssWidgetsHelper
   def tss_entity_info_data(term)
     return {} unless tss_widgets_enabled?
 
-    { tss_entity_info: 'true', tss_iri: term.uri }
+    { tss_entity_info: 'true', tss_iri: term.uri, tss_ontology_id: tss_ontology_id_for(term) }
+  end
+
+  def tss_ontology_id_for(term)
+    config = TeSS::Config.tss_widgets
+    ontology_ids = config['ontology_ids'] || {}
+    match = ontology_ids.find { |prefix, _| term.uri.to_s.start_with?(prefix.to_s) }
+
+    match&.last.presence || config['ontology_id'].presence || 'edam'
   end
 
   def tss_widgets_config_tag

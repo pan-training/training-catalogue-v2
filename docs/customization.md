@@ -22,17 +22,20 @@ This is configured under `tss_widgets` in `config/tess.yml`:
 ```yml
   tss_widgets:
     enabled: true
-    api: 'https://www.ebi.ac.uk/ols4/api/'
+    api: 'https://api.terminology.tib.eu/api/'
     ontology_id: 'edam'
+    ontology_ids:
+      'http://purl.org/pan-science/PaNET/': 'panet'
     entity_type: 'term'
     use_legacy: true
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
 ```
 
 - `enabled` - Enable the hover card. Defaults to `false`.
-- `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM.
+- `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM. PaNET is hosted by the TIB terminology service (`https://api.terminology.tib.eu/api/`).
 - `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
-- `entity_type` - Entity type passed to the widget (`term` for EDAM classes).
+- `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. This lets terms from multiple ontologies (e.g. EDAM and PaNET) use the correct ontology in the hover card. Terms not matching any prefix fall back to `ontology_id`.
+- `entity_type` - Entity type passed to the widget (`term` for ontology classes).
 - `use_legacy` - Use the OLS3-style endpoints (`true` for the EBI OLS4 instance).
 - `ontology_url` - Base URL used when navigating to an ontology from the widget.
 

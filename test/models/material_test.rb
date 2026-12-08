@@ -414,6 +414,26 @@ class MaterialTest < ActiveSupport::TestCase
     assert topic.deprecated?
   end
 
+  test 'can use PaNET topics' do
+    material = materials(:good_material)
+    material.scientific_topic_links.clear
+    material.scientific_topic_uris = ['http://purl.org/pan-science/PaNET/PaNET01124']
+    material.save!
+
+    assert_equal ['small angle scattering'], material.reload.scientific_topic_names
+    topic = material.scientific_topics.last
+    assert_equal 'small angle scattering', topic.preferred_label
+    assert_instance_of Panet::Term, topic
+  end
+
+  test 'can look up PaNET topics by name' do
+    material = materials(:good_material)
+    material.scientific_topic_links.clear
+    material.scientific_topic_names = ['small angle scattering']
+
+    assert_equal ['http://purl.org/pan-science/PaNET/PaNET01124'], material.scientific_topic_uris
+  end
+
   test 'user_requires_approval?' do
     user = users(:unverified_user)
 

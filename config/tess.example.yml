@@ -149,8 +149,10 @@ default: &default
   header_notice: # HTML to display above the header
   tss_widgets:
     enabled: false # show extra term metadata on hover for scientific topics (TS4NFDI Terminology Service Suite)
-    api: 'https://www.ebi.ac.uk/ols4/api/'
-    ontology_id: 'edam'
+    api: 'https://www.ebi.ac.uk/ols4/api/' # PaNET requires an API hosting it, e.g. 'https://api.terminology.tib.eu/api/'
+    ontology_id: 'edam' # default ontology for terms without a specific mapping
+    ontology_ids: # term URI prefix -> ontology identifier
+      'http://purl.org/pan-science/PaNET/': 'panet'
     entity_type: 'term'
     use_legacy: true
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
