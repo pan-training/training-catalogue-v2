@@ -1,6 +1,9 @@
 require 'test_helper'
 
 class MaterialsHelperTest < ActionView::TestCase
+  include ERB::Util
+  include TssWidgetsHelper
+
   test 'edam file loaded successfully' do
     topics = scientific_topic_names_for_autocomplete
     assert_equal topics.class, Array
@@ -42,5 +45,19 @@ class MaterialsHelperTest < ActionView::TestCase
     result = keywords_and_topics(resource, limit: 2)
 
     assert_includes result, '&hellip;'
+  end
+
+  test 'display_attribute preserves TSS entity info data attributes on scientific topics' do
+    config = { 'enabled' => true, 'api' => 'https://www.ebi.ac.uk/ols4/api/' }
+
+    TeSS::Config.stub(:tss_widgets, config) do
+      material = materials(:material_with_optionals)
+      html = display_attribute(material, :scientific_topics) do |values|
+        safe_join(values.map { |x| link_to(x.preferred_label, x.uri, data: tss_entity_info_data(x)) }, ', ')
+      end
+
+      assert_includes html, 'data-tss-entity-info="true"'
+      assert_includes html, 'data-tss-iri="http://edamontology.org/topic_3172"'
+    end
   end
 end

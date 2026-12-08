@@ -13,6 +13,31 @@ General TeSS settings are configured in `config/tess.yml`. Examples of settings 
 
 Secure settings such as database credentials, API keys, email settings etc. can be configured in `config/secrets.yml`.
 
+## Terminology widgets
+
+Scientific topics on resource pages can show additional term metadata (description, synonyms, IRI and ontology information) in a hover card, using the [TS4NFDI Terminology Service Suite](https://github.com/ts4nfdi/terminology-service-suite) widget library.
+
+This is configured under `tss_widgets` in `config/tess.yml`:
+
+```yml
+  tss_widgets:
+    enabled: true
+    api: 'https://www.ebi.ac.uk/ols4/api/'
+    ontology_id: 'edam'
+    entity_type: 'term'
+    use_legacy: true
+    ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
+```
+
+- `enabled` - Enable the hover card. Defaults to `false`.
+- `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM.
+- `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
+- `entity_type` - Entity type passed to the widget (`term` for EDAM classes).
+- `use_legacy` - Use the OLS3-style endpoints (`true` for the EBI OLS4 instance).
+- `ontology_url` - Base URL used when navigating to an ontology from the widget.
+
+The widget bundle is installed with yarn (`@ts4nfdi/terminology-service-suite-js`) and served through the asset pipeline. It is downloaded lazily the first time a user hovers over a scientific topic, not on every page load. If the API is unreachable, the hover card shows a fallback link and the topic link still works normally.
+
 ## Styles
 
 TeSS' UI is built on [Bootstrap 3](https://getbootstrap.com/docs/3.4/). 

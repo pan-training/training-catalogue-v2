@@ -2,6 +2,7 @@
   "name": "tess",
   "private": true,
   "dependencies": {
+    "@ts4nfdi/terminology-service-suite-js": "7.12.1",
     "clipboard": "^1.5.16",
     "devbridge-autocomplete": "^1.4.9",
     "eonasdan-bootstrap-datetimepicker": "^4.17.49",

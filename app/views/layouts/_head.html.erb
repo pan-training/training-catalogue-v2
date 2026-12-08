@@ -5,6 +5,7 @@
   <%= favicon_link_tag(TeSS::Config.site['favicon'], type: 'image/png') if TeSS::Config.site['favicon'] %>
   <%= stylesheet_link_tag theme_path, integrity: true, media: 'all', 'data-turbolinks-track': 'reload' %>
   <%= javascript_include_tag 'application', integrity: true, 'data-turbolinks-track': 'reload' %>
+  <%= tss_widgets_config_tag %>
   <% if TeSS::Config.use_google_maps %>
     <%= javascript_include_tag("https://maps.googleapis.com/maps/api/js?key=#{Rails.application.config.secrets.google_maps_api_key}&libraries=places") %>
   <% end %>

@@ -371,6 +371,19 @@ class MaterialsControllerTest < ActionController::TestCase
     assert_select '.learning-path-navigation', count: 0
   end
 
+  test 'should render TSS widget hooks for scientific topics when enabled' do
+    material = materials(:material_with_optionals)
+    config = { 'enabled' => true, 'api' => 'https://www.ebi.ac.uk/ols4/api/', 'ontology_id' => 'edam' }
+
+    TeSS::Config.stub(:tss_widgets, config) do
+      get :show, params: { id: material }
+
+      assert_response :success
+      assert_select 'meta[name="tss-widgets-config"][data-api="https://www.ebi.ac.uk/ols4/api/"]', count: 1
+      assert_select "a[data-tss-entity-info][data-tss-iri='http://edamontology.org/topic_3172']", count: 1
+    end
+  end
+
   test 'should show material as json' do
     @material.scientific_topic_uris = ['http://edamontology.org/topic_0654']
     @material.authors = [{ name: 'Josiah Carberry', orcid: 'https://orcid.org/0000-0002-1825-0097' }, { name: 'Lara Croft' }]

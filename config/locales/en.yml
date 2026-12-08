@@ -967,6 +967,12 @@ en:
     check_broken_scrapers:
       subject: "Broken scraper check for %{site_name}"
   search_query: 'Search query:'
+  tss_widgets:
+    dialog_label: 'Term details'
+    loading: 'Loading term details…'
+    unavailable: 'Term details are currently unavailable.'
+    open_term: 'Open term'
+    close: 'Close term details'
   sidebar:
     sort:
       heading: Sort

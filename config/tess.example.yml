@@ -147,6 +147,13 @@ default: &default
       wide: 3
       focused: 13
   header_notice: # HTML to display above the header
+  tss_widgets:
+    enabled: false # show extra term metadata on hover for scientific topics (TS4NFDI Terminology Service Suite)
+    api: 'https://www.ebi.ac.uk/ols4/api/'
+    ontology_id: 'edam'
+    entity_type: 'term'
+    use_legacy: true
+    ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
   feature:
     # TeSS main resources
     events: true
