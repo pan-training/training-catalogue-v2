@@ -3,6 +3,10 @@ require 'application_system_test_case'
 class TagPickerTest < ApplicationSystemTestCase
   include Devise::Test::IntegrationHelpers
 
+  PANET_ROOT = 'http://purl.org/pan-science/PaNET/PaNET00001'.freeze
+  TOPICS_ROOT = 'http://edamontology.org/topic_0003'.freeze
+  OPERATIONS_ROOT = 'http://edamontology.org/operation_0004'.freeze
+
   setup do
     @app = Capybara.app
     app = @app
@@ -20,7 +24,9 @@ class TagPickerTest < ApplicationSystemTestCase
       'enabled' => true,
       'api' => '/tss-test/',
       'ontology_id' => 'edam',
-      'ontology_ids' => { 'http://purl.org/pan-science/PaNET/' => 'panet' }
+      'ontology_ids' => { 'http://purl.org/pan-science/PaNET/' => 'panet' },
+      'scientific_topics' => { 'allChildrenOf' => [PANET_ROOT, TOPICS_ROOT] },
+      'operations' => { 'allChildrenOf' => OPERATIONS_ROOT }
     }
   end
 
@@ -28,7 +34,7 @@ class TagPickerTest < ApplicationSystemTestCase
     Capybara.app = @app
   end
 
-  test 'one TSS picker adds tags while the groups show removable tags only' do
+  test 'Keywords searches broadly and routes recognized ontology terms' do
     material = materials(:good_material)
     sign_in material.user
 
@@ -37,9 +43,12 @@ class TagPickerTest < ApplicationSystemTestCase
       dismiss_cookie_banner
 
       within('.tss-tag-fields') do
-        assert_field 'Add tags'
-        assert_selector 'input:not([type=hidden])', count: 1
+        assert_field 'Keywords'
+        assert_field 'Scientific topics'
+        assert_field 'Operations'
+        assert_selector 'input[role="combobox"]', count: 3
         assert_no_selector '[data-role="multi-input-add"]'
+        assert_no_selector '[data-role="autocompleter-input"]'
       end
       within('#multi_input_keywords') do
         assert_text 'good'
@@ -47,17 +56,19 @@ class TagPickerTest < ApplicationSystemTestCase
         assert_no_text 'good'
       end
 
-      choose_term('small angle', /small angle scattering/)
+      choose_term('Keywords', 'small angle', /small angle scattering/)
       assert_text 'Added to Scientific Topics.'
-      choose_term('metabolic network', /Metabolic network modelling/)
+      choose_term('Keywords', 'metabolic network', /Metabolic network modelling/)
       assert_text 'Added to Operations.'
-      choose_term('small angle', /small angle scattering/)
+      choose_term('Keywords', 'small angle', /small angle scattering/)
       assert_text 'Already added.'
 
-      fill_in 'Add tags', with: 'Practical example'
-      find_field('Add tags').send_keys(:enter)
+      choose_term('Keywords', 'unrelated concept', /Unrelated concept/)
       assert_text 'Added to Keywords.'
-      assert_field 'Add tags', with: ''
+      fill_in 'Keywords', with: 'Practical example'
+      find_field('Keywords').send_keys(:enter)
+      assert_text 'Added to Keywords.'
+      assert_field 'Keywords', with: ''
 
       within('[data-prefix="material[scientific_topic_uris]"]') do
         assert_selector '[data-id="http://purl.org/pan-science/PaNET/PaNET01124"]', count: 1
@@ -73,9 +84,36 @@ class TagPickerTest < ApplicationSystemTestCase
 
     material.reload
     assert_includes material.keywords, 'Practical example'
+    assert_includes material.keywords, 'Unrelated concept'
     refute_includes material.keywords, 'good'
     assert_includes material.scientific_topics.map(&:uri), 'http://purl.org/pan-science/PaNET/PaNET01124'
     refute_includes material.operations.map(&:preferred_label), 'Metabolic network modelling'
+  end
+
+  test 'dedicated pickers use their own subtree filters and save terms' do
+    material = materials(:good_material)
+    sign_in material.user
+
+    with_settings({ tss_widgets: @settings }, true) do
+      visit edit_material_path(material)
+      dismiss_cookie_banner
+
+      choose_term('Scientific topics', 'small angle', /small angle scattering/)
+      assert_text 'Added to Scientific Topics.'
+      choose_term('Scientific topics', 'metabolomics', /Metabolomics/)
+      assert_selector '[data-id="http://edamontology.org/topic_3172"]'
+      choose_term('Operations', 'metabolic network', /Metabolic network modelling/)
+      assert_text 'Added to Operations.'
+
+      click_button 'Update Material'
+      assert_current_path material_path(material)
+    end
+
+    material.reload
+    assert_includes material.scientific_topics.map(&:uri), 'http://purl.org/pan-science/PaNET/PaNET01124'
+    assert_includes material.scientific_topics.map(&:uri), 'http://edamontology.org/topic_3172'
+    assert_includes material.operations.map(&:uri), 'http://edamontology.org/operation_3660'
+    assert_equal ['good'], material.keywords
   end
 
   test 'TSS operations without a destination are added as keywords' do
@@ -86,9 +124,10 @@ class TagPickerTest < ApplicationSystemTestCase
       visit edit_learning_path_path(learning_path)
       dismiss_cookie_banner
 
-      fill_in 'Add tags', with: 'metabolic network'
+      assert_no_field 'Operations'
+      fill_in 'Keywords', with: 'metabolic network'
       assert_selector '[role="option"]', text: /Metabolic network modelling/
-      find_field('Add tags').send_keys(:arrow_down, :enter)
+      find_field('Keywords').send_keys(:arrow_down, :enter)
       assert_text 'Added to Keywords.'
       within('#multi_input_keywords') { assert_text 'Metabolic network modelling' }
     end
@@ -113,7 +152,7 @@ class TagPickerTest < ApplicationSystemTestCase
     with_settings({ tss_widgets: @settings }, true) do
       visit edit_material_path(material)
       assert_text 'Could not load the terminology widget.'
-      assert_no_field 'Add tags'
+      assert_no_selector '.tss-tag-fields input[role="combobox"]'
       assert_separate_tag_fields
     end
   end
@@ -133,23 +172,29 @@ class TagPickerTest < ApplicationSystemTestCase
     end
   end
 
-  def choose_term(query, label)
-    fill_in 'Add tags', with: query
+  def choose_term(field, query, label)
+    fill_in field, with: query
     find('[role="option"]', text: label).click
   end
 
   def ols_response(env)
     params = Rack::Request.new(env).params
-    docs = case params['q']
-           when 'small angle'
-             [{ iri: 'http://purl.org/pan-science/PaNET/PaNET01124', label: 'small angle scattering',
-                ontology_name: 'panet', short_form: 'PaNET01124', type: 'class' }]
-           when 'metabolic network'
-             [{ iri: 'http://edamontology.org/operation_3660', label: 'Metabolic network modelling',
-                ontology_name: 'edam', short_form: 'operation_3660', type: 'class' }]
-           else []
-           end
-    docs.select! { |doc| params.fetch('ontology', '').split(',').include?(doc[:ontology_name]) && params['type'] == 'class' }
+    doc, scope = case params['q']
+                 when 'small angle'
+                   [{ iri: 'http://purl.org/pan-science/PaNET/PaNET01124', label: 'small angle scattering',
+                      ontology_name: 'panet', short_form: 'PaNET01124', type: 'class' }, [PANET_ROOT, TOPICS_ROOT]]
+                 when 'metabolomics'
+                   [{ iri: 'http://edamontology.org/topic_3172', label: 'Metabolomics',
+                      ontology_name: 'edam', short_form: 'topic_3172', type: 'class' }, [PANET_ROOT, TOPICS_ROOT]]
+                 when 'metabolic network'
+                   [{ iri: 'http://edamontology.org/operation_3660', label: 'Metabolic network modelling',
+                      ontology_name: 'edam', short_form: 'operation_3660', type: 'class' }, [OPERATIONS_ROOT]]
+                 when 'unrelated concept'
+                   [{ iri: 'http://example.org/concept', label: 'Unrelated concept',
+                      ontology_name: 'example', short_form: 'concept', type: 'class' }, []]
+                 end
+    roots = params['allChildrenOf'].to_s.split(',')
+    docs = doc && (roots.empty? || (roots == scope && params['type'] == 'class')) && !params.key?('ontology') ? [doc] : []
     [200, { 'content-type' => 'application/json' }, [{ response: { docs: docs } }.to_json]]
   end
 end

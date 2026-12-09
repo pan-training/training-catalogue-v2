@@ -61,7 +61,6 @@ class TssWidgetsHelperTest < ActionView::TestCase
       assert_includes html, 'name="tss-widgets-config"'
       assert_includes html, 'data-api="https://www.ebi.ac.uk/ols4/api/"'
       assert_includes html, 'data-ontology-id="edam"'
-      assert_includes html, 'data-search-ontologies="edam,panet"'
       assert_includes html, 'data-entity-type="term"'
       assert_includes html, 'data-use-legacy="true"'
       assert_includes html, 'data-ontology-url="https://www.ebi.ac.uk/ols4/ontologies/"'
@@ -71,6 +70,21 @@ class TssWidgetsHelperTest < ActionView::TestCase
       assert_includes html, 'data-open-label="Open term"'
       assert_includes html, 'data-close-label="Close term details"'
       refute_includes html, 'translation missing'
+    end
+  end
+
+  test 'autocomplete filters are independent of the hover card ontology mapping' do
+    config = @config.merge('scientific_topics' => { 'allChildrenOf' => ['http://example.org/panet', 'http://example.org/topics'] },
+                           'operations' => { 'allChildrenOf' => 'http://example.org/operations, http://example.org/other' })
+    TeSS::Config.stub(:tss_widgets, config) do
+      assert_equal 'obsoletes=false', tss_autocomplete_parameters(:keywords)
+      assert_equal 'type=class&obsoletes=false&allChildrenOf=http://example.org/panet,http://example.org/topics',
+                   tss_autocomplete_parameters(:scientific_topics)
+      assert_equal 'type=class&obsoletes=false&allChildrenOf=http://example.org/operations,http://example.org/other',
+                   tss_autocomplete_parameters(:operations)
+    end
+    TeSS::Config.stub(:tss_widgets, @config) do
+      assert_nil tss_autocomplete_parameters(:scientific_topics)
     end
   end
 

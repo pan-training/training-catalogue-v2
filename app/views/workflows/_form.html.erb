@@ -21,12 +21,12 @@
           <%= f.text_field :doi, :class => 'form-control' %>
         </div>
 
-        <%= render layout: 'common/tag_fields', locals: { f: f } do %>
-          <%= f.multi_input :keywords %>
+        <%= render layout: 'common/tag_fields' do %>
+          <%= f.multi_input :keywords, tss_picker: true %>
 
           <% if !TeSS::Config.feature['disabled'].include? 'topics' %>
             <%= f.autocompleter :scientific_topics, url: ontologies_topics_path, template: 'autocompleter/term',
-                                id_field: :uri, label_field: :preferred_label %>
+                                id_field: :uri, label_field: :preferred_label, tss_picker: true %>
           <% end %>
         <% end %>
 

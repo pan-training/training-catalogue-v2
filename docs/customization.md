@@ -15,7 +15,7 @@ Secure settings such as database credentials, API keys, email settings etc. can 
 
 ## Terminology widgets
 
-When TSS is enabled, the event, material, learning path and workflow forms use a single **Add tags** picker for Keywords, Scientific Topics and Operations. The TSS autocomplete searches the configured API. TeSS checks a selected term against its local ontology registry and adds it to Scientific Topics or Operations if that field is available. Free text and terms without a matching destination go to Keywords where that field is available. Existing tags remain visible and removable in their respective groups.
+When TSS is enabled, the event, material, learning path and workflow forms offer a **Keywords** picker that searches the entire configured terminology service and accepts free text. TeSS routes recognized topics and operations to their own lists when those fields are available. **Scientific Topics** and **Operations** can also have their own TSS pickers, restricted to descendants of their configured root terms. Existing tags remain visible and removable in their respective groups.
 
 Scientific topics on resource pages can show additional term metadata (description, synonyms, IRI and ontology information) in a hover card, using the [TS4NFDI Terminology Service Suite](https://github.com/ts4nfdi/terminology-service-suite) widget library.
 
@@ -28,15 +28,22 @@ This is configured under `tss_widgets` in `config/tess.yml`:
     ontology_id: 'edam'
     ontology_ids:
       'http://purl.org/pan-science/PaNET/': 'panet'
+    scientific_topics:
+      allChildrenOf:
+        - 'http://purl.org/pan-science/PaNET/PaNET00001'
+        - 'http://edamontology.org/topic_0003'
+    operations:
+      allChildrenOf: 'http://edamontology.org/operation_0004'
     entity_type: 'term'
     use_legacy: true
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
 ```
 
-- `enabled` - Enable topic hover cards and the **Add tags** picker. Defaults to `false`.
+- `enabled` - Enable topic hover cards and TSS autocomplete on forms. Defaults to `false`.
 - `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM. PaNET is hosted by the TIB terminology service (`https://api.terminology.tib.eu/api/`).
 - `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
-- `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. Hover cards use the matching identifier or fall back to `ontology_id`. The tag picker searches both the default ontology and the IDs in this mapping.
+- `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. Hover cards use the matching identifier or fall back to `ontology_id`.
+- `scientific_topics.allChildrenOf` and `operations.allChildrenOf` - Root IRIs for the two dedicated pickers. Use one IRI, a comma-separated string, or a YAML list. TeSS sends multiple roots as a single comma-separated `allChildrenOf` parameter. A field without roots keeps its standard autocomplete. The example covers PaNET techniques and EDAM topics, and EDAM operations.
 - `entity_type` - Entity type passed to the widget (`term` for ontology classes).
 - `use_legacy` - Use OLS3-style endpoints for term details (`true` for the EBI OLS4 instance). The TSS autocomplete uses the API's `/select` endpoint.
 - `ontology_url` - Base URL used when navigating to an ontology from the widget.

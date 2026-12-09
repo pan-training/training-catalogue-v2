@@ -20,7 +20,6 @@ var TssWidgets = (function () {
     return {
       api: api,
       ontologyId: meta.getAttribute('data-ontology-id') || 'edam',
-      searchOntologies: meta.getAttribute('data-search-ontologies') || meta.getAttribute('data-ontology-id') || 'edam',
       entityType: meta.getAttribute('data-entity-type') || 'term',
       useLegacy: meta.getAttribute('data-use-legacy') !== 'false',
       ontologyUrl: meta.getAttribute('data-ontology-url'),

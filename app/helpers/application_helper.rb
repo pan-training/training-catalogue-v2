@@ -395,6 +395,7 @@ module ApplicationHelper
                                                                   transform_function: options[:transform_function],
                                                                   group_by: options[:group_by],
                                                                   singleton: options[:singleton],
+                                                                  tss_parameters: options[:tss_picker] ? @template.tss_autocomplete_parameters(name) : nil,
                                                                   hidden: hidden?(name, visibility_toggle) })
     end
 
@@ -411,6 +412,7 @@ module ApplicationHelper
                                                                    errors: options[:errors],
                                                                    title: options[:title],
                                                                    hint: options[:hint],
+                                                                   tss_parameters: options[:tss_picker] ? @template.tss_autocomplete_parameters(name) : nil,
                                                                    hidden: hidden?(name, visibility_toggle) })
     end
   end

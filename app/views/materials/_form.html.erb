@@ -29,15 +29,17 @@
   <%= f.multi_input :resource_type, label: 'Resource types', errors: @material.errors[:resource_type],
                     title: t('materials.hints.resource_type'), visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
 
-  <%= render layout: 'common/tag_fields', locals: { f: f } do %>
-    <%= f.multi_input :keywords, title: t('materials.hints.keywords'), visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
+  <%= render layout: 'common/tag_fields' do %>
+    <%= f.multi_input :keywords, title: t('materials.hints.keywords'), visibility_toggle: TeSS::Config.feature['materials_disabled'],
+                      tss_picker: true %>
 
     <%= f.autocompleter :scientific_topics, url: ontologies_topics_path, template: 'autocompleter/term',
                         id_field: :uri, label_field: :preferred_label,
-                        visibility_toggle: TeSS::Config.feature['materials_disabled'] %>
+                        visibility_toggle: TeSS::Config.feature['materials_disabled'], tss_picker: true %>
 
     <%= f.autocompleter :operations, url: ontologies_operations_path, template: 'autocompleter/term',
-                        id_field: :uri, label_field: :preferred_label, visibility_toggle: TeSS::Config.feature['disabled'] %>
+                        id_field: :uri, label_field: :preferred_label, visibility_toggle: TeSS::Config.feature['disabled'],
+                        tss_picker: true %>
   <% end %>
 
   <hr>

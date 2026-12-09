@@ -11,12 +11,13 @@
   <%= f.input :description, as: :markdown_area, label: 'Description',
               input_html: { rows: '5', title: t('learning_paths.hints.description') } %>
 
-  <%= render layout: 'common/tag_fields', locals: { f: f } do %>
-    <%= f.multi_input :keywords, title: t('learning_paths.hints.keywords'), visibility_toggle: TeSS::Config.feature['learning_paths_disabled'] %>
+  <%= render layout: 'common/tag_fields' do %>
+    <%= f.multi_input :keywords, title: t('learning_paths.hints.keywords'), visibility_toggle: TeSS::Config.feature['learning_paths_disabled'],
+                      tss_picker: true %>
 
     <%= f.autocompleter :scientific_topics, url: ontologies_topics_path, template: 'autocompleter/term',
                         id_field: :uri, label_field: :preferred_label,
-                        visibility_toggle: TeSS::Config.feature['learning_paths_disabled'] %>
+                        visibility_toggle: TeSS::Config.feature['learning_paths_disabled'], tss_picker: true %>
   <% end %>
 
   <!-- Field: Licence -->

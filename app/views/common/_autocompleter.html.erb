@@ -26,10 +26,11 @@
                      end
   classes = 'form-group'
   classes += ' hidden' if hidden
+  tss_parameters = hidden ? nil : local_assigns[:tss_parameters]
 %>
 
 <div class="<%= classes -%>">
-  <%= f.label field_name %><%= f.field_lock(field_name.to_sym) if f.object.respond_to?(:locked_fields) %>
+  <%= f.label field_name, id: (f.field_id(field_name, :tss, :label) if tss_parameters) %><%= f.field_lock(field_name.to_sym) if f.object.respond_to?(:locked_fields) %>
 
   <%= content_tag(:div, data: data) do %>
       <%= content_tag :script, json.html_safe, type: 'application/json', data: { role: 'autocompleter-existing' } %>
@@ -43,5 +44,9 @@
 
       <input type="text" data-role="autocompleter-input" autocomplete="off" class="form-control"
              placeholder="<%= placeholder_text %>">
+      <% if tss_parameters %>
+        <%= render 'common/tag_picker', f: f, field_name: field_name, parameters: tss_parameters,
+                   mode: field_name.to_sym == :operations ? 'operation' : 'topic' %>
+      <% end %>
   <% end %>
 </div>

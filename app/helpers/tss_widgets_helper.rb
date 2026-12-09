@@ -19,17 +19,24 @@ module TssWidgetsHelper
     match&.last.presence || config['ontology_id'].presence || 'edam'
   end
 
+  def tss_autocomplete_parameters(field)
+    return unless tss_widgets_enabled?
+
+    return 'obsoletes=false' if field.to_s == 'keywords'
+
+    roots = TeSS::Config.tss_widgets.dig(field.to_s, 'allChildrenOf')
+    iris = Array(roots).compact_blank.flat_map { |value| value.split(',') }.map(&:strip).compact_blank.uniq
+    "type=class&obsoletes=false&allChildrenOf=#{iris.join(',')}" if iris.any?
+  end
+
   def tss_widgets_config_tag
     return unless tss_widgets_enabled?
 
     config = TeSS::Config.tss_widgets
-    ontology_id = config['ontology_id'].presence || 'edam'
-    search_ontologies = [ontology_id, *(config['ontology_ids'] || {}).values].compact_blank.uniq
     tag.meta(name: 'tss-widgets-config',
              data: {
                api: config['api'],
-               ontology_id: ontology_id,
-               search_ontologies: search_ontologies.join(','),
+               ontology_id: config['ontology_id'].presence || 'edam',
                entity_type: config['entity_type'].presence || 'term',
                use_legacy: config.fetch('use_legacy', true),
                ontology_url: config['ontology_url'].presence,

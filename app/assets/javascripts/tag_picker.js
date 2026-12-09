@@ -6,8 +6,10 @@
         if (picker.data('tagPickerCleanup')) return;
 
         var fields = picker.closest('.tss-tag-fields');
+        var field = picker.parent();
         var form = fields.closest('form');
         var settings = element.dataset;
+        var isKeywordPicker = settings.mode === 'keyword';
         var widget = picker.find('[data-role="tag-picker-widget"]')[0];
         var status = picker.find('[data-role="tag-picker-status"]');
         var requests = new Set();
@@ -24,8 +26,6 @@
             topic: findTarget('autocompleter-group', 'scientific_topic_uris'),
             operation: findTarget('autocompleter-group', 'operation_uris')
         };
-        if (!keywords.length && !targets.topic.length && !targets.operation.length) return;
-
         function updateKeywordLabel() {
             var item = $(this).closest('.multiple-list-item');
             var label = item.children('.tss-keyword-label');
@@ -49,7 +49,7 @@
         function recordSelection(term) {
             var label = term.label.trim();
             if (!term.iri) {
-                status.text(addKeyword(label));
+                if (isKeywordPicker) status.text(addKeyword(label));
                 return;
             }
 
@@ -65,6 +65,10 @@
             request.done(function (destination) {
                 if (!active || !element.isConnected) return;
                 var target = targets[destination.kind];
+                if (!isKeywordPicker && destination.kind !== settings.mode) {
+                    status.text(settings.noDestination);
+                    return;
+                }
                 if (!target || !target.length) {
                     status.text(addKeyword(label));
                     return;
@@ -93,13 +97,16 @@
         var labelObserver = new MutationObserver(function () {
             var input = widget.querySelector('input[role="combobox"]');
             if (!input) return;
-            picker.find('label').prop('htmlFor', input.id);
-            input.setAttribute('aria-labelledby', settings.inputId + '_label');
-            var descriptions = input.getAttribute('aria-describedby');
-            input.setAttribute('aria-describedby', [descriptions, settings.inputId + '_hint'].filter(Boolean).join(' '));
-            keywords.find('.multiple-input').each(updateKeywordLabel);
-            keywords.on('change.tagPicker', '.multiple-input', updateKeywordLabel);
-            fields.addClass('tss-tag-fields-active');
+            var labelId = settings.inputId + '_label';
+            document.getElementById(labelId).htmlFor = input.id;
+            input.setAttribute('aria-labelledby', labelId);
+            if (isKeywordPicker) {
+                var descriptions = input.getAttribute('aria-describedby');
+                input.setAttribute('aria-describedby', [descriptions, settings.inputId + '_hint'].filter(Boolean).join(' '));
+                keywords.find('.multiple-input').each(updateKeywordLabel);
+                keywords.on('change.tagPicker', '.multiple-input', updateKeywordLabel);
+            }
+            field.addClass('tss-tag-field-active');
             labelObserver.disconnect();
         });
 
@@ -110,13 +117,12 @@
             requests.forEach(function (request) { request.abort(); });
             widget.replaceWith(widget.cloneNode(false));
             status.text('');
-            fields.removeClass('tss-tag-fields-active');
-            keywords.off('.tagPicker');
+            field.removeClass('tss-tag-field-active');
+            if (isKeywordPicker) keywords.off('.tagPicker');
             picker.prop('hidden', true);
             picker.removeData('tagPickerCleanup');
         });
 
-        if (keywords.length) picker.find('[data-role="tag-picker-hint"]').text(settings.keywordHint);
         form[0].addEventListener('submit', keepFormWhileChecking, true);
         TssWidgets.ensureLoaded(cfg).then(function () {
             if (!active || !element.isConnected) return;
@@ -124,13 +130,13 @@
             labelObserver.observe(widget, { childList: true, subtree: true });
             window.ts4nfdiWidgets.createAutocomplete({
                 api: cfg.api,
-                parameter: 'ontology=' + cfg.searchOntologies + '&type=class&obsoletes=false',
+                parameter: settings.parameters,
                 useLegacy: cfg.useLegacy,
                 placeholder: settings.placeholder,
                 singleSelection: true,
                 hasShortSelectedLabel: true,
                 showApiSource: false,
-                allowCustomTerms: Boolean(keywords.length),
+                allowCustomTerms: isKeywordPicker,
                 selectionChangedEvent: function (selected) {
                     var term = selected[0];
                     if (!active || !element.isConnected || !term || !term.label || !term.label.trim()) return;

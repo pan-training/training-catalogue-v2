@@ -93,18 +93,19 @@
   <%= f.multi_input :host_institutions, errors: @event.errors[:host_institutions],
                     title: t('events.hints.hosts') %>
 
-  <%= render layout: 'common/tag_fields', locals: { f: f } do %>
+  <%= render layout: 'common/tag_fields' do %>
     <%= f.multi_input :keywords, errors: @event.errors[:keywords],
-                      title: t('events.hints.keywords') %>
+                      title: t('events.hints.keywords'), tss_picker: true %>
 
     <% if !TeSS::Config.feature['disabled'].include? 'topics' %>
       <%= f.autocompleter :scientific_topics, url: ontologies_topics_path, template: 'autocompleter/term',
-                          id_field: :uri, label_field: :preferred_label, input_html: { title: t('events.hints.topics') } %>
+                          id_field: :uri, label_field: :preferred_label, input_html: { title: t('events.hints.topics') },
+                          tss_picker: true %>
     <% end %>
 
     <% if !TeSS::Config.feature['disabled'].include? 'operations' %>
       <%= f.autocompleter :operations, url: ontologies_operations_path, template: 'autocompleter/term',
-                          id_field: :uri, label_field: :preferred_label %>
+                          id_field: :uri, label_field: :preferred_label, tss_picker: true %>
     <% end %>
   <% end %>
 

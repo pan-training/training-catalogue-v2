@@ -45,7 +45,7 @@
     display: none;
   }
 
-  &.tss-tag-fields-active {
+  .tss-tag-field-active {
     [data-role="autocompleter-input"],
     [data-role="multi-input-add"],
     .multiple-input-list .multiple-input,
