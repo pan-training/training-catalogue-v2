@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@ts4nfdi/terminology-service-suite-js@7.12.1":
-  version "7.12.1"
-  resolved "https://registry.yarnpkg.com/@ts4nfdi/terminology-service-suite-js/-/terminology-service-suite-js-7.12.1.tgz#85889189723e42e77b69677360906a87e713615b"
-  integrity sha512-TZQ0KQEGW5wzFD8P++ZavYgUBZntj0I10oZrIvRjoufh2bszC9NDQGw2bRyV8DRFBR1D02qvJGFr/u5k3SqYUg==
+"@ts4nfdi/terminology-service-suite-js@7.13.1":
+  version "7.13.1"
+  resolved "https://registry.yarnpkg.com/@ts4nfdi/terminology-service-suite-js/-/terminology-service-suite-js-7.13.1.tgz#183493556f96437ebd08133ec12f5f0092688915"
+  integrity sha512-P8IJNFykUnlC0djHymDJljS/oWXvK82tj8jSpP9hohL2kgNSAsnTakQfnBiQnX/933RdGoKLTU2+NgfOGvtMSA==
   dependencies:
     patch-package "^8.0.0"
 

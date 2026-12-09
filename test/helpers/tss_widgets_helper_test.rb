@@ -73,6 +73,45 @@ class TssWidgetsHelperTest < ActionView::TestCase
     end
   end
 
+  test 'only the synonyms tab is enabled when tabs are not configured' do
+    TeSS::Config.stub(:tss_widgets, @config) do
+      assert_equal %w[synonyms], tss_widget_tabs
+      assert_equal({ 'synonyms' => 'Alternative names' }, tss_widget_tab_names)
+
+      html = tss_widgets_config_tag
+      assert_includes html, 'data-tabs="synonyms"'
+      assert_includes CGI.unescapeHTML(html), '{"synonyms":"Alternative names"}'
+    end
+  end
+
+  test 'configured tabs are enabled and translated' do
+    config = @config.merge('tabs' => %w[synonyms ontology hierarchy unknown])
+    TeSS::Config.stub(:tss_widgets, config) do
+      assert_equal %w[synonyms ontology hierarchy], tss_widget_tabs
+      assert_equal({ 'synonyms' => 'Alternative names',
+                     'ontology' => 'About {ontology_code}',
+                     'hierarchy' => 'Hierarchy' }, tss_widget_tab_names)
+
+      html = tss_widgets_config_tag
+      assert_includes html, 'data-tabs="synonyms,ontology,hierarchy"'
+      assert_includes CGI.unescapeHTML(html), '"ontology":"About {ontology_code}"'
+    end
+  end
+
+  test 'a comma separated tab list is accepted' do
+    TeSS::Config.stub(:tss_widgets, @config.merge('tabs' => 'synonyms, crossref')) do
+      assert_equal %w[synonyms crossref], tss_widget_tabs
+    end
+  end
+
+  test 'an empty tab list disables all tabs' do
+    TeSS::Config.stub(:tss_widgets, @config.merge('tabs' => [])) do
+      assert_empty tss_widget_tabs
+      assert_empty tss_widget_tab_names
+      assert_includes tss_widgets_config_tag, 'data-tabs=""'
+    end
+  end
+
   test 'autocomplete filters are independent of the hover card ontology mapping' do
     config = @config.merge('scientific_topics' => { 'allChildrenOf' => ['http://example.org/panet', 'http://example.org/topics'] },
                            'operations' => { 'allChildrenOf' => 'http://example.org/operations, http://example.org/other' })

@@ -34,6 +34,9 @@ This is configured under `tss_widgets` in `config/tess.yml`:
         - 'http://edamontology.org/topic_0003'
     operations:
       allChildrenOf: 'http://edamontology.org/operation_0004'
+    tabs:
+      - synonyms
+      - hierarchy
     entity_type: 'term'
     use_legacy: true
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
@@ -44,9 +47,20 @@ This is configured under `tss_widgets` in `config/tess.yml`:
 - `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
 - `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. Hover cards use the matching identifier or fall back to `ontology_id`.
 - `scientific_topics.allChildrenOf` and `operations.allChildrenOf` - Root IRIs for the two dedicated pickers. Use one IRI, a comma-separated string, or a YAML list. TeSS sends multiple roots as a single comma-separated `allChildrenOf` parameter. A field without roots keeps its standard autocomplete. The example covers PaNET techniques and EDAM topics, and EDAM operations.
+- `tabs` - Tabs shown in the term hover card. Defaults to `synonyms` when omitted; set it to an empty list to show only the term summary. Valid ids are `synonyms`, `hierarchy`, `crossref`, `ontology`, `graphview`, `depiction`, `entityinfo` and `entityrelations`. A comma-separated string (`'synonyms,hierarchy'`) works too. The widget renders enabled tabs in its own fixed order, regardless of the order in this list.
 - `entity_type` - Entity type passed to the widget (`term` for ontology classes).
 - `use_legacy` - Use OLS3-style endpoints for term details (`true` for the EBI OLS4 instance). The TSS autocomplete uses the API's `/select` endpoint.
 - `ontology_url` - Base URL used when navigating to an ontology from the widget.
+
+Tab names are translated under `tss_widgets.tabs` in the locale files (`config/locales/en.yml`), so they follow the request language and can be overridden by adding the same keys to a file in `config/locales/overrides/`. The `ontology` name may contain placeholders that are filled in per term: `{ontology_id}` (as configured), `{ontology_code}` (uppercased), `{iri}` or `{entity_type}`. For example:
+
+```yml
+en:
+  tss_widgets:
+    tabs:
+      synonyms: 'Synonyms'
+      ontology: 'About {ontology_code}'
+```
 
 The widget bundle is installed with yarn (`@ts4nfdi/terminology-service-suite-js`) and served through the asset pipeline. It loads when an editing form needs the picker or when a user first opens a hover card. The separate form controls remain available when TSS is disabled or the widget fails to load. If the API is unreachable, the original topic links still work.
 

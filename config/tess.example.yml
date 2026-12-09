@@ -159,6 +159,15 @@ default: &default
         - 'http://edamontology.org/topic_0003' # EDAM topics
     operations:
       allChildrenOf: 'http://edamontology.org/operation_0004' # EDAM operations
+    tabs: # hover card tabs; names are translated under tss_widgets.tabs in the locale files
+      - synonyms
+      # - hierarchy
+      # - crossref
+      # - ontology
+      # - graphview
+      # - depiction
+      # - entityinfo
+      # - entityrelations
     entity_type: 'term'
     use_legacy: true
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'

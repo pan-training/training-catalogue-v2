@@ -986,6 +986,15 @@ en:
     unavailable: 'Term details are currently unavailable.'
     open_term: 'Open term'
     close: 'Close term details'
+    tabs:
+      synonyms: 'Alternative names'
+      hierarchy: 'Hierarchy'
+      crossref: 'Cross references'
+      ontology: 'About {ontology_code}'
+      graphview: 'Graph view'
+      depiction: 'Depiction'
+      entityinfo: 'Entity info'
+      entityrelations: 'Entity relations'
   sidebar:
     sort:
       heading: Sort

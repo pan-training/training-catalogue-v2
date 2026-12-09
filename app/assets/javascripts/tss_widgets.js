@@ -3,6 +3,84 @@ var TssWidgets = (function () {
 
   var loadingPromise = null;
 
+  var TSS_TABS = {
+    synonyms: 'altNamesTab',
+    hierarchy: 'hierarchyTab',
+    crossref: 'crossRefTab',
+    ontology: 'terminologyInfoTab',
+    graphview: 'graphViewTab',
+    depiction: 'termDepictionTab',
+    entityinfo: 'entityInfoTab',
+    entityrelations: 'entityRelationTab'
+  };
+
+  function splitList(value) {
+    if (!value) {
+      return [];
+    }
+
+    return value.split(',').map(function (item) {
+      return item.trim();
+    }).filter(function (item) {
+      return item.length > 0;
+    });
+  }
+
+  function parseTabNames(value) {
+    if (!value) {
+      return {};
+    }
+
+    try {
+      var names = JSON.parse(value);
+      return names && typeof names === 'object' ? names : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function interpolate(template, context) {
+    var ontologyId = context.ontologyId;
+    var values = {
+      ontology_id: ontologyId,
+      ontologyId: ontologyId,
+      ontology_code: ontologyId === undefined || ontologyId === null ? ontologyId : String(ontologyId).toUpperCase(),
+      iri: context.iri,
+      entity_type: context.entityType,
+      entityType: context.entityType
+    };
+
+    return template.replace(/\{(\w+)\}/g, function (match, key) {
+      var value = values[key];
+      return value === undefined || value === null ? match : String(value);
+    });
+  }
+
+  // Builds the widget's tab options: one flag per tab plus the translated names.
+  function tabOptions(cfg) {
+    var options = {};
+    var enabled = cfg.tabs;
+
+    Object.keys(TSS_TABS).forEach(function (tab) {
+      options[TSS_TABS[tab]] = enabled.indexOf(tab) !== -1;
+    });
+
+    options.tabNames = {};
+    enabled.forEach(function (tab) {
+      var name = cfg.tabNames[tab];
+
+      if (typeof name !== 'string' || name.length === 0) {
+        return;
+      }
+
+      options.tabNames[tab] = name.indexOf('{') === -1 ? name : function (context) {
+        return interpolate(name, context || {});
+      };
+    });
+
+    return options;
+  }
+
   function config() {
     var meta = document.querySelector('meta[name="tss-widgets-config"]');
 
@@ -25,6 +103,8 @@ var TssWidgets = (function () {
       ontologyUrl: meta.getAttribute('data-ontology-url'),
       runtimeUrl: runtimeUrl,
       cssUrl: meta.getAttribute('data-css-url'),
+      tabs: splitList(meta.getAttribute('data-tabs')),
+      tabNames: parseTabNames(meta.getAttribute('data-tab-names')),
       labels: {
         dialog: meta.getAttribute('data-dialog-label'),
         loading: meta.getAttribute('data-loading-label'),
@@ -81,7 +161,7 @@ var TssWidgets = (function () {
     return loadingPromise;
   }
 
-  return { config: config, ensureLoaded: ensureLoaded };
+  return { config: config, ensureLoaded: ensureLoaded, tabOptions: tabOptions };
 })();
 
 (function () {
@@ -203,6 +283,38 @@ var TssWidgets = (function () {
     element.style.top = Math.round(top) + 'px';
   }
 
+  function buildMetadataOptions(cfg, iri, ontologyId) {
+    var options = {
+      api: cfg.api,
+      iri: iri,
+      ontologyId: ontologyId,
+      entityType: cfg.entityType,
+      useLegacy: cfg.useLegacy,
+      parameter: '',
+      termLink: '',
+      copyButton: 'right',
+      className: 'ts4nfdi-metadata-style',
+      onNavigateToEntity: function (entityOntologyId, entityType, entity) {
+        var target = entity && entity.iri ? entity.iri : iri;
+        window.open(target, '_blank', 'noopener');
+      },
+      onNavigateToOntology: function (targetOntologyId) {
+        if (!targetOntologyId) {
+          return;
+        }
+        var base = cfg.ontologyUrl || 'https://www.ebi.ac.uk/ols4/ontologies/';
+        window.open(base.replace(/\/?$/, '/') + encodeURIComponent(targetOntologyId), '_blank', 'noopener');
+      }
+    };
+
+    var tabs = TssWidgets.tabOptions(cfg);
+    Object.keys(tabs).forEach(function (key) {
+      options[key] = tabs[key];
+    });
+
+    return options;
+  }
+
   function render(trigger, cfg) {
     var iri = trigger.getAttribute('data-tss-iri');
 
@@ -235,36 +347,10 @@ var TssWidgets = (function () {
       content.innerHTML = '';
       content.appendChild(widgetContainer);
 
-      window.ts4nfdiWidgets.createMetadata({
-        api: cfg.api,
-        iri: iri,
-        ontologyId: ontologyId,
-        entityType: cfg.entityType,
-        useLegacy: cfg.useLegacy,
-        parameter: '',
-        termLink: '',
-        copyButton: 'right',
-        altNamesTab: true,
-        hierarchyTab: false,
-        crossRefTab: false,
-        terminologyInfoTab: false,
-        graphViewTab: false,
-        termDepictionTab: false,
-        entityInfoTab: false,
-        entityRelationTab: false,
-        className: 'ts4nfdi-metadata-style',
-        onNavigateToEntity: function (ontologyId, entityType, entity) {
-          var target = entity && entity.iri ? entity.iri : iri;
-          window.open(target, '_blank', 'noopener');
-        },
-        onNavigateToOntology: function (ontologyId) {
-          if (!ontologyId) {
-            return;
-          }
-          var base = cfg.ontologyUrl || 'https://www.ebi.ac.uk/ols4/ontologies/';
-          window.open(base.replace(/\/?$/, '/') + encodeURIComponent(ontologyId), '_blank', 'noopener');
-        }
-      }, widgetContainer);
+      window.ts4nfdiWidgets.createMetadata(
+        buildMetadataOptions(cfg, iri, ontologyId),
+        widgetContainer
+      );
 
       if (activeTrigger === trigger) {
         position(trigger);
