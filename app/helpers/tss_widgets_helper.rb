@@ -23,10 +23,13 @@ module TssWidgetsHelper
     return unless tss_widgets_enabled?
 
     config = TeSS::Config.tss_widgets
+    ontology_id = config['ontology_id'].presence || 'edam'
+    search_ontologies = [ontology_id, *(config['ontology_ids'] || {}).values].compact_blank.uniq
     tag.meta(name: 'tss-widgets-config',
              data: {
                api: config['api'],
-               ontology_id: config['ontology_id'].presence || 'edam',
+               ontology_id: ontology_id,
+               search_ontologies: search_ontologies.join(','),
                entity_type: config['entity_type'].presence || 'term',
                use_legacy: config.fetch('use_legacy', true),
                ontology_url: config['ontology_url'].presence,

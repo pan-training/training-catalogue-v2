@@ -1,0 +1,15 @@
+<% id = f.field_id(:tag_picker) %>
+<%= tag.div class: 'form-group', hidden: true, data: {
+      role: 'tag-picker', url: ontologies_tag_destination_path, model: f.object.model_name.param_key,
+      input_id: id, placeholder: t('tag_picker.placeholder'),
+      keyword_added: t('tag_picker.keyword_added'), topic_added: t('tag_picker.topic_added'),
+      operation_added: t('tag_picker.operation_added'), duplicate: t('tag_picker.duplicate'),
+      unavailable: t('tag_picker.unavailable'), checking: t('tag_picker.checking'),
+      lookup_failed: t('tag_picker.lookup_failed'), no_destination: t('tag_picker.no_destination'),
+      keyword_hint: t('tag_picker.keyword_hint')
+    } do %>
+  <%= tag.label t('tag_picker.label'), class: 'control-label', id: "#{id}_label" %>
+  <div data-role="tag-picker-widget"></div>
+  <p id="<%= "#{id}_hint" %>" class="help-block" data-role="tag-picker-hint"><%= t('tag_picker.hint') %></p>
+  <div class="text-muted" data-role="tag-picker-status" role="status"></div>
+<% end %>

@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   get 'ontologies/terms' => 'ontologies#terms'
   get 'ontologies/topics' => 'ontologies#topics'
   get 'ontologies/operations' => 'ontologies#operations'
+  get 'ontologies/tag_destination' => 'ontologies#tag_destination'
 
   #get 'static/home'
   get 'about' => 'about#tess', as: 'about'

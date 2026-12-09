@@ -61,6 +61,18 @@ var Autocompleters = {
         });
     },
 
+    addItem: function (list, template, item, prefix, id) {
+        if (list.children('[data-id]').filter(function () {
+            return this.getAttribute('data-id') === String(id);
+        }).length) return false;
+
+        var object = { item: item };
+        if (prefix) object.prefix = prefix;
+        list.append(HandlebarsTemplates[template](object));
+        list[0].dispatchEvent(new CustomEvent('autocompleters:added', { bubbles: true, detail: { object: object } }));
+        return true;
+    },
+
     initGroup: function (element, opts) {
         var existingValues = JSON.parse($(element).find('[data-role="autocompleter-existing"]').html()) || [];
         var listElement = $(element).find('[data-role="autocompleter-list"]');
@@ -102,21 +114,8 @@ var Autocompleters = {
                 return opts.transformFunction(response, opts);
             },
             onSelect: function (suggestion) {
-                // Don't add duplicates
-                var id = suggestion.data.id;
-                if (!$("[data-id='" + id + "']", listElement).length) {
-                    var obj = { item: suggestion.data.item };
-                    if (opts.prefix) {
-                        obj.prefix = opts.prefix;
-                    }
-
-                    listElement.append(HandlebarsTemplates[opts.templateName](obj));
-                    if (opts.singleton) {
-                        inputElement.hide();
-                    }
-
-                    const event = new CustomEvent('autocompleters:added', {  bubbles: true, detail: { object: obj } });
-                    listElement[0].dispatchEvent(event);
+                if (Autocompleters.addItem(listElement, opts.templateName, suggestion.data.item, opts.prefix, suggestion.data.id) && opts.singleton) {
+                    inputElement.hide();
                 }
 
                 $(this).val('').focus();

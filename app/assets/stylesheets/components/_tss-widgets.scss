@@ -39,3 +39,29 @@
 .tss-entity-info-popover .ts4nfdi-metadata-style {
   font-size: 13px;
 }
+
+.tss-tag-fields {
+  .tss-keyword-label {
+    display: none;
+  }
+
+  &.tss-tag-fields-active {
+    [data-role="autocompleter-input"],
+    [data-role="multi-input-add"],
+    .multiple-input-list .multiple-input,
+    .multiple-input-list .tss-keyword-empty {
+      display: none;
+    }
+
+    .multiple-input-list .multiple-list-item {
+      width: auto;
+      max-width: 100%;
+      margin: 0 8px 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    .tss-keyword-label {
+      display: inline;
+    }
+  }
+}

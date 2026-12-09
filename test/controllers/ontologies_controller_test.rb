@@ -43,6 +43,26 @@ class OntologiesControllerTest < ActionController::TestCase
     assert_includes res.map { |t| t['uri'] }, 'http://purl.org/pan-science/PaNET/PaNET01124'
   end
 
+  test 'find the destination and local label of selected ontology terms' do
+    {
+      'http://edamontology.org/topic_3523' => ['topic', 'RNAi experiment'],
+      'http://edamontology.org/operation_3563' => ['operation', 'RNA-seq read count analysis'],
+      'http://purl.org/pan-science/PaNET/PaNET01124' => ['topic', 'small angle scattering']
+    }.each do |uri, (kind, label)|
+      get :tag_destination, params: { uri: uri, format: :json }
+      assert_response :success
+      result = JSON.parse(response.body)
+      assert_equal kind, result['kind']
+      assert_equal label, result['preferred_label']
+    end
+  end
+
+  test 'allow a term not known to the local ontology registry as a keyword' do
+    get :tag_destination, params: { uri: 'https://example.org/terms/unrecognized', format: :json }
+    assert_response :success
+    assert_equal({ 'kind' => 'keyword' }, JSON.parse(response.body))
+  end
+
   test 'should filter multiple times' do
     get :terms, params: { filter: 'data', format: :json }
     assert_response :success

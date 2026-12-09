@@ -15,6 +15,8 @@ Secure settings such as database credentials, API keys, email settings etc. can 
 
 ## Terminology widgets
 
+When TSS is enabled, the event, material, learning path and workflow forms use a single **Add tags** picker for Keywords, Scientific Topics and Operations. The TSS autocomplete searches the configured API. TeSS checks a selected term against its local ontology registry and adds it to Scientific Topics or Operations if that field is available. Free text and terms without a matching destination go to Keywords where that field is available. Existing tags remain visible and removable in their respective groups.
+
 Scientific topics on resource pages can show additional term metadata (description, synonyms, IRI and ontology information) in a hover card, using the [TS4NFDI Terminology Service Suite](https://github.com/ts4nfdi/terminology-service-suite) widget library.
 
 This is configured under `tss_widgets` in `config/tess.yml`:
@@ -31,15 +33,15 @@ This is configured under `tss_widgets` in `config/tess.yml`:
     ontology_url: 'https://www.ebi.ac.uk/ols4/ontologies/'
 ```
 
-- `enabled` - Enable the hover card. Defaults to `false`.
+- `enabled` - Enable topic hover cards and the **Add tags** picker. Defaults to `false`.
 - `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM. PaNET is hosted by the TIB terminology service (`https://api.terminology.tib.eu/api/`).
 - `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
-- `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. This lets terms from multiple ontologies (e.g. EDAM and PaNET) use the correct ontology in the hover card. Terms not matching any prefix fall back to `ontology_id`.
+- `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. Hover cards use the matching identifier or fall back to `ontology_id`. The tag picker searches both the default ontology and the IDs in this mapping.
 - `entity_type` - Entity type passed to the widget (`term` for ontology classes).
-- `use_legacy` - Use the OLS3-style endpoints (`true` for the EBI OLS4 instance).
+- `use_legacy` - Use OLS3-style endpoints for term details (`true` for the EBI OLS4 instance). The TSS autocomplete uses the API's `/select` endpoint.
 - `ontology_url` - Base URL used when navigating to an ontology from the widget.
 
-The widget bundle is installed with yarn (`@ts4nfdi/terminology-service-suite-js`) and served through the asset pipeline. It is downloaded lazily the first time a user hovers over a scientific topic, not on every page load. If the API is unreachable, the hover card shows a fallback link and the topic link still works normally.
+The widget bundle is installed with yarn (`@ts4nfdi/terminology-service-suite-js`) and served through the asset pipeline. It loads when an editing form needs the picker or when a user first opens a hover card. The separate form controls remain available when TSS is disabled or the widget fails to load. If the API is unreachable, the original topic links still work.
 
 ## Styles
 

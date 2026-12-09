@@ -53,12 +53,15 @@ class TssWidgetsHelperTest < ActionView::TestCase
   end
 
   test 'config tag exposes the widget configuration and asset URLs' do
-    TeSS::Config.stub(:tss_widgets, @config) do
+    config = @config.merge('ontology_ids' => { 'http://purl.org/pan-science/PaNET/' => 'panet',
+                                              'http://edamontology.org/' => 'edam' })
+    TeSS::Config.stub(:tss_widgets, config) do
       html = tss_widgets_config_tag
 
       assert_includes html, 'name="tss-widgets-config"'
       assert_includes html, 'data-api="https://www.ebi.ac.uk/ols4/api/"'
       assert_includes html, 'data-ontology-id="edam"'
+      assert_includes html, 'data-search-ontologies="edam,panet"'
       assert_includes html, 'data-entity-type="term"'
       assert_includes html, 'data-use-legacy="true"'
       assert_includes html, 'data-ontology-url="https://www.ebi.ac.uk/ols4/ontologies/"'

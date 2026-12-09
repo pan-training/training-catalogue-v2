@@ -148,10 +148,10 @@ default: &default
       focused: 13
   header_notice: # HTML to display above the header
   tss_widgets:
-    enabled: false # show extra term metadata on hover for scientific topics (TS4NFDI Terminology Service Suite)
+    enabled: false # enable TSS topic hover cards and the tag picker on edit forms
     api: 'https://www.ebi.ac.uk/ols4/api/' # PaNET requires an API hosting it, e.g. 'https://api.terminology.tib.eu/api/'
     ontology_id: 'edam' # default ontology for terms without a specific mapping
-    ontology_ids: # term URI prefix -> ontology identifier
+    ontology_ids: # term URI prefix -> ontology identifier; these IDs are also searched by the tag picker
       'http://purl.org/pan-science/PaNET/': 'panet'
     entity_type: 'term'
     use_legacy: true

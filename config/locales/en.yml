@@ -967,6 +967,19 @@ en:
     check_broken_scrapers:
       subject: "Broken scraper check for %{site_name}"
   search_query: 'Search query:'
+  tag_picker:
+    label: 'Add tags'
+    placeholder: 'Search for a term'
+    hint: 'Select an ontology term to add it to Scientific Topics or Operations.'
+    keyword_hint: 'Select a term to add it to the appropriate field, or press Enter to add your own text as a keyword.'
+    keyword_added: 'Added to Keywords.'
+    topic_added: 'Added to Scientific Topics.'
+    operation_added: 'Added to Operations.'
+    duplicate: 'Already added.'
+    unavailable: 'Could not load the terminology widget. Use the separate fields to add tags.'
+    checking: 'Checking the selected term…'
+    lookup_failed: 'Could not add the selected term. Try selecting it again.'
+    no_destination: 'This term does not match a tag field available on this form.'
   tss_widgets:
     dialog_label: 'Term details'
     loading: 'Loading term details…'

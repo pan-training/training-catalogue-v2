@@ -15,6 +15,18 @@ class OntologiesController < ApplicationController
     list(OntologyRegistry.topics)
   end
 
+  def tag_destination
+    term = OntologyRegistry.lookup_term(params.expect(:uri).to_s)
+
+    if term && OntologyRegistry.topics.include?(term)
+      render json: { kind: 'topic', preferred_label: term.preferred_label }
+    elsif term && OntologyRegistry.operations.include?(term)
+      render json: { kind: 'operation', preferred_label: term.preferred_label }
+    else
+      render json: { kind: 'keyword' }
+    end
+  end
+
   private
 
   def list(terms)

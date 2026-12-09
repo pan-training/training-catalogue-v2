@@ -11,54 +11,59 @@
  * Creates a new input box for free text fields as a child of the field_name div
  */
 
+var MultipleInputs = {
+    addItem: function (group, value) {
+        var list = group.find('[data-role="multi-input-list"]');
+        var suggestionsUrl = group.data('suggestionsUrl');
+        list.find('[data-role="multi-input-add"]').before(HandlebarsTemplates['multi_input/field']({
+            prefix: group.data('prefix'),
+            value: value
+        }));
+        var input = list.find('.multiple-input:last');
+        var opts = {
+            orientation: 'top',
+            triggerSelectOnValidInput: false,
+            onSelect: function () {
+                MultipleInputs.focusBlank(group);
+            }
+        };
+
+        if (suggestionsUrl) {
+            opts.serviceUrl = suggestionsUrl;
+            opts.dataType = 'json';
+            opts.deferRequestBy = 100;
+        } else {
+            opts.lookupLimit = 10;
+            opts.lookup = JSON.parse(group.find('[data-role="multi-input-suggestions"]').html()) || [];
+        }
+
+        input.autocomplete(opts);
+        return input;
+    },
+
+    focusBlank: function (group) {
+        var input = group.find('[data-role="multi-input-list"] .multiple-input:last');
+        if (input.val() !== '') input = MultipleInputs.addItem(group, '');
+        input.focus();
+    }
+};
+
 document.addEventListener("turbolinks:load", function() {
     // Multi-inputs ("app/views/common/multiple_inputs.html.erb")
     $('[data-role="multi-input"]').each(function () {
-        var existing = JSON.parse($(this).find('[data-role="multi-input-existing"]').html()) || [];
-        var suggestions = JSON.parse($(this).find('[data-role="multi-input-suggestions"]').html()) || [];
-        var suggestionsUrl = $(this).data('suggestionsUrl');
-        var listElement = $(this).find('[data-role="multi-input-list"]');
-        var prefix = $(this).data('prefix');
+        var group = $(this);
+        var existing = JSON.parse(group.find('[data-role="multi-input-existing"]').html()) || [];
+        var listElement = group.find('[data-role="multi-input-list"]');
         var addItem = function (value) {
-            listElement.find('[data-role="multi-input-add"]').before(HandlebarsTemplates['multi_input/field']({ prefix: prefix, value: value }));
-            var input = listElement.find('.multiple-input:last');
-            var opts = {
-                orientation: 'top',
-                triggerSelectOnValidInput: false,
-                onSelect: function () {
-                    goToBlankInput.apply(input);
-                }
-            }
-
-            if (suggestionsUrl) {
-                opts.serviceUrl = suggestionsUrl;
-                opts.dataType = 'json';
-                opts.deferRequestBy = 100;
-            } else {
-                opts.lookupLimit = 10;
-                opts.lookup = suggestions;
-            }
-
-            input.autocomplete(opts);
-            return input;
+            return MultipleInputs.addItem(group, value);
         };
-
-        // Add a new, or jump to existing blank input
-        var goToBlankInput = function () {
-            var lastInput = listElement.find('.multiple-list-item:last .multiple-input');
-            if (lastInput.val() === '') {
-                lastInput.focus();
-            } else {
-                addItem('').focus();
-            }
-        }
 
         var removeItem = function () {
             var item = $(this).parents('.multiple-list-item');
             if (item.siblings('.multiple-list-item').length > 0) {
                 item.remove();
             } else {
-                item.find('.multiple-input').val('');
+                item.find('.multiple-input').val('').trigger('change');
             }
             return false;
         }
@@ -68,7 +73,7 @@ document.addEventListener("turbolinks:load", function() {
             if (nextInput.length) {
                 nextInput.focus();
             } else if (goToBlank) {
-                goToBlankInput.apply(this);
+                MultipleInputs.focusBlank(group);
             }
             $(this).autocomplete('hide');
         }

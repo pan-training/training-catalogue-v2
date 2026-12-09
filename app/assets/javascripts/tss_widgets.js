@@ -1,26 +1,7 @@
-(function () {
+var TssWidgets = (function () {
   'use strict';
 
-  var SHOW_DELAY = 220;
-  var HIDE_DELAY = 180;
-
-  var popover = null;
-  var widgetContainer = null;
-  var activeTrigger = null;
-  var suppressedTrigger = null;
-  var renderedIri = null;
-  var showTimer = null;
-  var hideTimer = null;
   var loadingPromise = null;
-  var resizeObserver = null;
-  var renderToken = 0;
-  var strings = {
-    dialog: 'Term details',
-    loading: 'Loading term details…',
-    error: 'Term details are currently unavailable.',
-    open: 'Open term',
-    close: 'Close term details'
-  };
 
   function config() {
     var meta = document.querySelector('meta[name="tss-widgets-config"]');
@@ -36,27 +17,40 @@
       return null;
     }
 
-    strings = {
-      dialog: meta.getAttribute('data-dialog-label') || strings.dialog,
-      loading: meta.getAttribute('data-loading-label') || strings.loading,
-      error: meta.getAttribute('data-error-label') || strings.error,
-      open: meta.getAttribute('data-open-label') || strings.open,
-      close: meta.getAttribute('data-close-label') || strings.close
-    };
-
     return {
       api: api,
       ontologyId: meta.getAttribute('data-ontology-id') || 'edam',
+      searchOntologies: meta.getAttribute('data-search-ontologies') || meta.getAttribute('data-ontology-id') || 'edam',
       entityType: meta.getAttribute('data-entity-type') || 'term',
       useLegacy: meta.getAttribute('data-use-legacy') !== 'false',
       ontologyUrl: meta.getAttribute('data-ontology-url'),
       runtimeUrl: runtimeUrl,
-      cssUrl: meta.getAttribute('data-css-url')
+      cssUrl: meta.getAttribute('data-css-url'),
+      labels: {
+        dialog: meta.getAttribute('data-dialog-label'),
+        loading: meta.getAttribute('data-loading-label'),
+        error: meta.getAttribute('data-error-label'),
+        open: meta.getAttribute('data-open-label'),
+        close: meta.getAttribute('data-close-label')
+      }
     };
   }
 
+  function widgetsAvailable() {
+    var widgets = window.ts4nfdiWidgets;
+    return widgets && typeof widgets.createMetadata === 'function' && typeof widgets.createAutocomplete === 'function';
+  }
+
   function ensureLoaded(cfg) {
-    if (window.ts4nfdiWidgets && typeof window.ts4nfdiWidgets.createMetadata === 'function') {
+    if (cfg.cssUrl && !document.querySelector('link[data-tss-widgets]')) {
+      var stylesheet = document.createElement('link');
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = cfg.cssUrl;
+      stylesheet.setAttribute('data-tss-widgets', '');
+      document.head.appendChild(stylesheet);
+    }
+
+    if (widgetsAvailable()) {
       return Promise.resolve();
     }
 
@@ -65,27 +59,21 @@
     }
 
     loadingPromise = new Promise(function (resolve, reject) {
-      if (cfg.cssUrl && !document.querySelector('link[data-tss-widgets]')) {
-        var stylesheet = document.createElement('link');
-        stylesheet.rel = 'stylesheet';
-        stylesheet.href = cfg.cssUrl;
-        stylesheet.setAttribute('data-tss-widgets', '');
-        document.head.appendChild(stylesheet);
-      }
-
       var script = document.createElement('script');
       script.src = cfg.runtimeUrl;
       script.async = true;
       script.onload = function () {
-        if (window.ts4nfdiWidgets && typeof window.ts4nfdiWidgets.createMetadata === 'function') {
+        if (widgetsAvailable()) {
           resolve();
         } else {
           loadingPromise = null;
+          script.remove();
           reject(new Error('TSS widgets failed to initialise'));
         }
       };
       script.onerror = function () {
         loadingPromise = null;
+        script.remove();
         reject(new Error('TSS widgets failed to load'));
       };
       document.head.appendChild(script);
@@ -93,6 +81,32 @@
 
     return loadingPromise;
   }
+
+  return { config: config, ensureLoaded: ensureLoaded };
+})();
+
+(function () {
+  'use strict';
+
+  var SHOW_DELAY = 220;
+  var HIDE_DELAY = 180;
+
+  var popover = null;
+  var widgetContainer = null;
+  var activeTrigger = null;
+  var suppressedTrigger = null;
+  var renderedIri = null;
+  var showTimer = null;
+  var hideTimer = null;
+  var resizeObserver = null;
+  var renderToken = 0;
+  var strings = {
+    dialog: 'Term details',
+    loading: 'Loading term details…',
+    error: 'Term details are currently unavailable.',
+    open: 'Open term',
+    close: 'Close term details'
+  };
 
   function showLoading(content) {
     content.innerHTML = '';
@@ -212,7 +226,7 @@
     showLoading(content);
     widgetContainer = null;
 
-    ensureLoaded(cfg).then(function () {
+    TssWidgets.ensureLoaded(cfg).then(function () {
       if (token !== renderToken || !document.body.contains(content)) {
         return;
       }
@@ -295,11 +309,15 @@
   }
 
   function showNow(trigger) {
-    var cfg = config();
+    var cfg = TssWidgets.config();
 
     if (!cfg) {
       return;
     }
+
+    Object.keys(strings).forEach(function (key) {
+      if (cfg.labels[key]) strings[key] = cfg.labels[key];
+    });
 
     cancelShow();
     cancelHide();
