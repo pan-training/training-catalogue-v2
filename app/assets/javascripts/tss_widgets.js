@@ -487,7 +487,18 @@ var TssWidgets = (function () {
   });
 
   document.addEventListener('focusout', function (event) {
-    if (popover && popover.contains(event.relatedTarget)) {
+    if (!popover || popover.style.display === 'none') {
+      return;
+    }
+
+    if (popover.contains(event.relatedTarget)) {
+      return;
+    }
+
+    // Re-rendering a widget can remove the focused node (e.g. when expanding a
+    // hierarchy node), in which case relatedTarget is null even though the
+    // click happened inside the popover.
+    if (popover.contains(event.target) && !event.relatedTarget) {
       return;
     }
 

@@ -130,6 +130,7 @@
             labelObserver.observe(widget, { childList: true, subtree: true });
             window.ts4nfdiWidgets.createAutocomplete({
                 api: cfg.api,
+                className: 'ts4nfdi-autocomplete-style',
                 parameter: settings.parameters,
                 useLegacy: cfg.useLegacy,
                 placeholder: settings.placeholder,

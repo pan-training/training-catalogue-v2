@@ -113,7 +113,7 @@
         <% hidden_groups  = user_groups.drop(groups_limit) %>
 
         <% visible_groups.each do |group| %>
-          <p style="margin-bottom: 0.4rem;">
+          <p style="margin-bottom: 4px;">
             <% if @user.is_group_owner?(group) %>
               <i class="glyphicon glyphicon-star" style="color: #E9822C;" title="Owner"></i>
             <% else %>
@@ -126,7 +126,7 @@
         <% if hidden_groups.any? %>
           <div class="collapse" id="user-groups-overflow">
             <% hidden_groups.each do |group| %>
-              <p style="margin-bottom: 0.4rem;">
+              <p style="margin-bottom: 4px;">
                 <% if @user.is_group_owner?(group) %>
                   <i class="glyphicon glyphicon-star" style="color: #E9822C;" title="Owner"></i>
                 <% else %>
