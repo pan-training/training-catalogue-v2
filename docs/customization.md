@@ -25,6 +25,7 @@ This is configured under `tss_widgets` in `config/tess.yml`:
   tss_widgets:
     enabled: true
     api: 'https://api.terminology.tib.eu/api/'
+    collection_id: 'https://w3id.org/ts4nfdi/collection/ea173467-aeda-47d2-bda2-aace2feae246'
     ontology_id: 'edam'
     ontology_ids:
       'http://purl.org/pan-science/PaNET/': 'panet'
@@ -44,6 +45,7 @@ This is configured under `tss_widgets` in `config/tess.yml`:
 
 - `enabled` - Enable topic hover cards and TSS autocomplete on forms. Defaults to `false`.
 - `api` - An OLS3/OLS4-compatible API. The default points at EBI's OLS4, which hosts EDAM. PaNET is hosted by the TIB terminology service (`https://api.terminology.tib.eu/api/`).
+- `collection_id` - Optional TSS collection IRI. When set, the pickers and hover cards send it to the API as the `collectionId` parameter (e.g. `collectionId=https://w3id.org/ts4nfdi/collection/...`), restricting terminology lookups to that collection. Leave blank to search the whole terminology service.
 - `ontology_id` - Ontology identifier used for term lookups (EDAM by default).
 - `ontology_ids` - Optional mapping of term URI prefixes to ontology identifiers. Hover cards use the matching identifier or fall back to `ontology_id`.
 - `scientific_topics.allChildrenOf` and `operations.allChildrenOf` - Root IRIs for the two dedicated pickers. Use one IRI, a comma-separated string, or a YAML list. TeSS sends multiple roots as a single comma-separated `allChildrenOf` parameter. A field without roots keeps its standard autocomplete. The example covers PaNET techniques and EDAM topics, and EDAM operations.

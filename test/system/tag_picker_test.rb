@@ -120,6 +120,31 @@ class TagPickerTest < ApplicationSystemTestCase
     assert_equal ['good'], material.keywords
   end
 
+  test 'pickers restrict terminology requests to the configured collection' do
+    @collection_id = 'https://w3id.org/ts4nfdi/collection/ea173467-aeda-47d2-bda2-aace2feae246'
+    material = materials(:good_material)
+    sign_in material.user
+
+    with_settings({ tss_widgets: @settings.merge('collection_id' => @collection_id) }, true) do
+      visit edit_material_path(material)
+      dismiss_cookie_banner
+
+      choose_term('Keywords', 'small angle', /small angle scattering/)
+      assert_text 'Added to Scientific Topics.'
+    end
+  end
+
+  test 'hover cards restrict terminology requests to the configured collection' do
+    @collection_id = 'https://w3id.org/ts4nfdi/collection/ea173467-aeda-47d2-bda2-aace2feae246'
+
+    with_settings({ tss_widgets: @settings.merge('collection_id' => @collection_id) }, true) do
+      visit material_path(materials(:material_with_optionals))
+      trigger = first('[data-tss-entity-info]')
+      page.execute_script("arguments[0].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));", trigger)
+      assert_selector '#tss-entity-info-popover', text: 'Metabolomics'
+    end
+  end
+
   test 'TSS operations without a destination are added as keywords' do
     learning_path = learning_paths(:one)
     sign_in learning_path.user
@@ -282,7 +307,11 @@ class TagPickerTest < ApplicationSystemTestCase
   end
 
   def ols_term_response(env)
-    iri = Rack::Request.new(env).params['iri']
+    params = Rack::Request.new(env).params
+    return [200, { 'content-type' => 'application/json' }, [{ _embedded: { terms: [] } }.to_json]] if
+      @collection_id && params['collectionId'] != @collection_id
+
+    iri = params['iri']
     term = {
       iri: iri,
       label: 'Metabolomics',
@@ -317,6 +346,7 @@ class TagPickerTest < ApplicationSystemTestCase
                  end
     roots = params['allChildrenOf'].to_s.split(',')
     docs = doc && (roots.empty? || (roots == scope && params['type'] == 'class')) && !params.key?('ontology') ? [doc] : []
+    docs = [] if @collection_id && params['collectionId'] != @collection_id
     [200, { 'content-type' => 'application/json' }, [{ response: { docs: docs } }.to_json]]
   end
 end

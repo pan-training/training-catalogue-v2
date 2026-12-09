@@ -150,6 +150,7 @@ default: &default
   tss_widgets:
     enabled: false # enable TSS topic hover cards and form autocomplete
     api: 'https://www.ebi.ac.uk/ols4/api/' # PaNET requires an API hosting it, e.g. 'https://api.terminology.tib.eu/api/'
+    collection_id: # restrict terminology lookups to a TSS collection, e.g. 'https://w3id.org/ts4nfdi/collection/ea173467-aeda-47d2-bda2-aace2feae246'
     ontology_id: 'edam' # default ontology for terms without a specific mapping
     ontology_ids: # term URI prefix -> ontology identifier for hover cards
       'http://purl.org/pan-science/PaNET/': 'panet'
