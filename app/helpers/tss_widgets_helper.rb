@@ -51,14 +51,28 @@ module TssWidgetsHelper
     tss_widget_tabs.index_with { |tab| t("tss_widgets.tabs.#{tab}") }
   end
 
+  # Restricts terminology lookups to the configured TSS collection, e.g.
+  # `collectionId=https://w3id.org/ts4nfdi/collection/...`
+  def tss_collection_parameter
+    collection_id = TeSS::Config.tss_widgets&.dig('collection_id').presence
+    "collectionId=#{collection_id}" if collection_id
+  end
+
   def tss_autocomplete_parameters(field)
     return unless tss_widgets_enabled?
 
-    return 'obsoletes=false' if field.to_s == 'keywords'
+    parameters = if field.to_s == 'keywords'
+                   ['obsoletes=false']
+                 else
+                   roots = TeSS::Config.tss_widgets.dig(field.to_s, 'allChildrenOf')
+                   iris = Array(roots).compact_blank.flat_map { |value| value.split(',') }.map(&:strip).compact_blank.uniq
+                   return if iris.none?
 
-    roots = TeSS::Config.tss_widgets.dig(field.to_s, 'allChildrenOf')
-    iris = Array(roots).compact_blank.flat_map { |value| value.split(',') }.map(&:strip).compact_blank.uniq
-    "type=class&obsoletes=false&allChildrenOf=#{iris.join(',')}" if iris.any?
+                   ['type=class', 'obsoletes=false', "allChildrenOf=#{iris.join(',')}"]
+                 end
+
+    parameters << tss_collection_parameter
+    parameters.compact.join('&')
   end
 
   def tss_widgets_config_tag
@@ -72,6 +86,7 @@ module TssWidgetsHelper
                entity_type: config['entity_type'].presence || 'term',
                use_legacy: config.fetch('use_legacy', true),
                ontology_url: config['ontology_url'].presence,
+               parameter: tss_collection_parameter,
                runtime_url: asset_path('tss_widgets_runtime.js'),
                css_url: asset_path('terminology-service-suite-js.css'),
                tabs: tss_widget_tabs.join(','),

@@ -112,6 +112,29 @@ class TssWidgetsHelperTest < ActionView::TestCase
     end
   end
 
+  test 'autocomplete and hover card requests are restricted to the configured collection' do
+    collection = 'https://w3id.org/ts4nfdi/collection/ea173467-aeda-47d2-bda2-aace2feae246'
+    config = @config.merge('collection_id' => collection,
+                           'scientific_topics' => { 'allChildrenOf' => 'http://edamontology.org/topic_0003' })
+
+    TeSS::Config.stub(:tss_widgets, config) do
+      assert_equal "obsoletes=false&collectionId=#{collection}", tss_autocomplete_parameters(:keywords)
+      assert_equal "type=class&obsoletes=false&allChildrenOf=http://edamontology.org/topic_0003&collectionId=#{collection}",
+                   tss_autocomplete_parameters(:scientific_topics)
+
+      html = tss_widgets_config_tag
+      assert_includes html, "data-parameter=\"collectionId=#{collection}\""
+    end
+  end
+
+  test 'no collection parameter is sent when no collection is configured' do
+    TeSS::Config.stub(:tss_widgets, @config) do
+      assert_nil tss_collection_parameter
+      assert_equal 'obsoletes=false', tss_autocomplete_parameters(:keywords)
+      refute_includes tss_widgets_config_tag, 'data-parameter'
+    end
+  end
+
   test 'autocomplete filters are independent of the hover card ontology mapping' do
     config = @config.merge('scientific_topics' => { 'allChildrenOf' => ['http://example.org/panet', 'http://example.org/topics'] },
                            'operations' => { 'allChildrenOf' => 'http://example.org/operations, http://example.org/other' })

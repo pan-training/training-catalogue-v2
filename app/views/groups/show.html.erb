@@ -17,7 +17,7 @@
     <div class="nav-block">
       <% if @memberships.any? %>
         <% @memberships.each do |membership| %>
-          <p style="margin-bottom: 0.5rem;">
+          <p style="margin-bottom: 5px;">
             <% if membership.owner? %>
               <i class="glyphicon glyphicon-star color-accent" title="<%= t('group.show.owner') %>"></i>
             <% else %>
@@ -68,7 +68,7 @@
     <%# Members table %>
 
     <% if @memberships.any? %>
-      <table class="table table-hover" style="margin-top: 1rem;">
+      <table class="table table-hover" style="margin-top: 10px;">
         <thead>
           <tr>
             <th><%= t('group.show.table.name') %></th>
@@ -101,9 +101,9 @@
         </tbody>
       </table>
     <% else %>
-      <div class="well text-center" style="margin-top: 1rem;">
-        <i class="glyphicon glyphicon-user text-secondary" style="font-size: 2rem;"></i>
-        <p class="text-muted" style="margin-top: 0.5rem;">
+      <div class="well text-center" style="margin-top: 10px;">
+        <i class="glyphicon glyphicon-user text-secondary" style="font-size: 20px;"></i>
+        <p class="text-muted" style="margin-top: 5px;">
           <%= t('group.show.no_members') %>
           <%= link_to t('group.show.add_members'), edit_group_path(@group) %>.
         </p>
@@ -118,7 +118,7 @@
     <h4 style="margin-top:120px;margin-bottom:25px;"><%= t('group.show.spaces.title') %></h4>
 
     <% if spaces.any? %>
-      <table class="table table-hover" style="margin-top: 1rem;">
+      <table class="table table-hover" style="margin-top: 10px;">
         <thead>
           <tr>
             <th><%= t('group.show.spaces.space') %></th>
@@ -144,9 +144,9 @@
         </tbody>
       </table>
     <% else %>
-      <div class="well text-center" style="margin-top: 1rem;">
-        <i class="glyphicon glyphicon-th-large text-secondary" style="font-size: 2rem;"></i>
-        <p class="text-muted" style="margin-top: 0.5rem;">
+      <div class="well text-center" style="margin-top: 10px;">
+        <i class="glyphicon glyphicon-th-large text-secondary" style="font-size: 20px;"></i>
+        <p class="text-muted" style="margin-top: 5px;">
           <%= t('group.show.spaces.no_access') %>
         </p>
       </div>

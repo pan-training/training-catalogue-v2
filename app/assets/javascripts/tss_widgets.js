@@ -101,6 +101,7 @@ var TssWidgets = (function () {
       entityType: meta.getAttribute('data-entity-type') || 'term',
       useLegacy: meta.getAttribute('data-use-legacy') !== 'false',
       ontologyUrl: meta.getAttribute('data-ontology-url'),
+      parameter: meta.getAttribute('data-parameter') || '',
       runtimeUrl: runtimeUrl,
       showTypeDot: false,
       showEntityLinkIcon: true,
@@ -292,7 +293,7 @@ var TssWidgets = (function () {
       ontologyId: ontologyId,
       entityType: cfg.entityType,
       useLegacy: cfg.useLegacy,
-      parameter: '',
+      parameter: cfg.parameter,
       termLink: '',
       copyButton: 'right',
       className: 'ts4nfdi-metadata-style',
@@ -489,7 +490,18 @@ var TssWidgets = (function () {
   });
 
   document.addEventListener('focusout', function (event) {
-    if (popover && popover.contains(event.relatedTarget)) {
+    if (!popover || popover.style.display === 'none') {
+      return;
+    }
+
+    if (popover.contains(event.relatedTarget)) {
+      return;
+    }
+
+    // Re-rendering a widget can remove the focused node (e.g. when expanding a
+    // hierarchy node), in which case relatedTarget is null even though the
+    // click happened inside the popover.
+    if (popover.contains(event.target) && !event.relatedTarget) {
       return;
     }
 

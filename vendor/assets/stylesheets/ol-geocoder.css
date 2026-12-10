@@ -104,7 +104,7 @@
     overflow: hidden;
     border-bottom: 1px solid #eee;
     padding: 0;
-    line-height: 0.875rem; }
+    line-height: 8.75px; }
     .ol-geocoder ul.gcd-gl-result > li > a {
       display: block;
       text-decoration: none;
@@ -216,7 +216,7 @@
     overflow: hidden;
     border-bottom: 1px solid #eee;
     padding: 0;
-    line-height: 0.875rem; }
+    line-height: 8.75px; }
     .ol-geocoder ul.gcd-txt-result > li > a {
       display: block;
       text-decoration: none;

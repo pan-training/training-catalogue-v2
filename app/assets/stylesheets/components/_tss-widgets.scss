@@ -36,8 +36,17 @@
   min-width: 0;
 }
 
-.tss-entity-info-popover .ts4nfdi-metadata-style {
-  font-size: 13px;
+// EUI's global styles are disabled by the widgets, so restore the button
+// reset they rely on (otherwise tab buttons keep the browser's grey background).
+// The official TSS stylesheets already set the other metadata styles.
+.ts4nfdi-metadata-style-tab .euiTab {
+  background: none;
+}
+
+// The hierarchy stylesheet resets the tree buttons' border and padding, but not
+// their background, so the collapse arrows keep the browser's grey button face.
+.ts4nfdi-metadata-style-tab-hierarchy button:not([class]) {
+  background: none;
 }
 
 .tss-tag-fields {
