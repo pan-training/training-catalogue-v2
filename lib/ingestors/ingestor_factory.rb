@@ -19,7 +19,11 @@ module Ingestors
         Ingestors::DaphneEventIngestor,
         Ingestors::DaphneLectureSeriesEventIngestor,
         Ingestors::YoutubeIngestor,
-        Ingestors::CdsVideosIngestor
+        Ingestors::CdsVideosIngestor,
+        Ingestors::Pid4nfdiTrainingMaterialIngestor,
+        Ingestors::Dmp4nfdiTrainingMaterialIngestor,
+        Ingestors::Jupyter4nfdiTrainingMaterialIngestor,
+        Ingestors::Base4nfdiDemoSessionEventIngestor
       ] + taxila_ingestors + llm_ingestors + heptraining_ingestors
     end
 
