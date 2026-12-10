@@ -679,6 +679,74 @@ class StaticControllerTest < ActionController::TestCase
     end
   end
 
+  test 'should find header-notice in any space when header_notice_spaces is not set' do
+    with_settings({ header_notice: 'Global notice', header_notice_spaces: nil }) do
+      with_host(spaces(:plants).host) do
+        get :home
+      end
+    end
+
+    assert_select 'nav.header-notice', count: 1, text: 'Global notice'
+    assert_select 'body.header-notice-present', count: 1
+  end
+
+  test 'should find the space-specific header-notice for that space' do
+    with_settings({ header_notice: '',
+                    header_notice_spaces: { 'default' => 'Default notice',
+                                            spaces(:plants).host => 'Plants notice' } }) do
+      with_host(spaces(:plants).host) do
+        get :home
+      end
+    end
+
+    assert_select 'nav.header-notice', count: 1, text: 'Plants notice'
+    assert_select 'body.header-notice-present', count: 1
+  end
+
+  test 'should not find header-notice in a space without a configured notice' do
+    with_settings({ header_notice: '', header_notice_spaces: { 'default' => 'Default notice' } }) do
+      with_host(spaces(:plants).host) do
+        get :home
+      end
+    end
+
+    assert_select 'nav.header-notice', count: 0
+    assert_select 'body.header-notice-present', count: 0
+  end
+
+  test 'should stack the global and space-specific header-notices' do
+    with_settings({ header_notice: '<b>Global notice</b>',
+                    header_notice_spaces: { spaces(:plants).host => '<b>Plants notice</b>' } }) do
+      with_host(spaces(:plants).host) do
+        get :home
+      end
+    end
+
+    assert_select 'nav.header-notice', count: 2 do |notices|
+      assert_equal 'Global notice', notices[0].text.strip
+      assert_equal 'Plants notice', notices[1].text.strip
+    end
+    assert_select 'nav.header-notice b', count: 2
+  end
+
+  test 'should find the default space header-notice in the default space' do
+    with_settings({ header_notice: '', header_notice_spaces: { 'default' => 'Default notice' } }) do
+      get :home
+    end
+
+    assert_select 'nav.header-notice', count: 1, text: 'Default notice'
+  end
+
+  test 'should find the default space header-notice when the spaces feature is disabled' do
+    with_settings({ header_notice: '', header_notice_spaces: { 'default' => 'Default notice' } }) do
+      with_settings({ feature: { spaces: false } }) do
+        get :home
+      end
+    end
+
+    assert_select 'nav.header-notice', count: 1, text: 'Default notice'
+  end
+
   test 'should not find sticky-navbar-enabled when sticky_navbar is disable' do
     with_settings({ feature: { sticky_navbar: false } }) do
       get :home

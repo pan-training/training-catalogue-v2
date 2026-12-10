@@ -3,7 +3,7 @@
 
 <%= render 'layouts/head' %>
 
-<body class=<%= 'sticky-navbar-enabled' if TeSS::Config.feature['sticky_navbar'] %> <%= 'header-notice-present' if TeSS::Config.header_notice&.strip.present? %>>
+<body class=<%= 'sticky-navbar-enabled' if TeSS::Config.feature['sticky_navbar'] %> <%= 'header-notice-present' if header_notices.any? %>>
 
 <%= render :partial=>"layouts/header" %>
 

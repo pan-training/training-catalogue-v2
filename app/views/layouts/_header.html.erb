@@ -1,10 +1,10 @@
 <header class="unified-header">
-  <%# header notice -%>
-  <% if TeSS::Config.header_notice&.strip.present? %>
+  <%# header notices -%>
+  <% header_notices.each do |notice| %>
     <nav class="header-notice">
       <div class="container">
         <div class="text-center">
-          <%== TeSS::Config.header_notice %>
+          <%== notice %>
         </div>
       </div>
     </nav>

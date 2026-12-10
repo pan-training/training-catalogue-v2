@@ -244,6 +244,16 @@ module ApplicationHelper
     (controller.send :_layout).inspect.split('/').last.gsub(/.html.erb/, '')
   end
 
+  def header_notices
+    notices = [TeSS::Config.header_notice]
+    spaces = TeSS::Config.header_notice_spaces
+    if spaces.is_a?(Hash)
+      identifier = current_space.default? ? 'default' : current_space.host
+      notices << spaces.with_indifferent_access[identifier]
+    end
+    notices.select(&:present?)
+  end
+
   def signup_js
     return "<script src='https://www.google.com/recaptcha/api.js'></script>\n" if request.env['PATH_INFO'] == '/users/sign_up'
 

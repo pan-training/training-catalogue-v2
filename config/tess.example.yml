@@ -176,6 +176,9 @@ default: &default
       wide: 3
       focused: 13
   header_notice: # HTML to display above the header
+  header_notice_spaces: # Additional HTML to display above the header in specific spaces
+#    default: '<b>Welcome!</b>' # "default" for default space
+#    myspace.tesshub.mydomain.com: '<b>This space is currently under construction.</b>'
   feature:
     # TeSS main resources
     events: true
