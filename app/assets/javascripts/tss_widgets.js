@@ -102,6 +102,8 @@ var TssWidgets = (function () {
       useLegacy: meta.getAttribute('data-use-legacy') !== 'false',
       ontologyUrl: meta.getAttribute('data-ontology-url'),
       runtimeUrl: runtimeUrl,
+      showTypeDot: false,
+      showEntityLinkIcon: true,
       cssUrl: meta.getAttribute('data-css-url'),
       tabs: splitList(meta.getAttribute('data-tabs')),
       tabNames: parseTabNames(meta.getAttribute('data-tab-names')),

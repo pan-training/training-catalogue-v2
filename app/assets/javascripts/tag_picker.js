@@ -136,6 +136,8 @@
                 singleSelection: true,
                 hasShortSelectedLabel: true,
                 showApiSource: false,
+                showTypeDot: cfg.showTypeDot,
+                showEntityLinkIcon: cfg.showEntityLinkIcon,
                 allowCustomTerms: isKeywordPicker,
                 selectionChangedEvent: function (selected) {
                     var term = selected[0];

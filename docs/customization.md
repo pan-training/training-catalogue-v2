@@ -17,6 +17,8 @@ Secure settings such as database credentials, API keys, email settings etc. can 
 
 When TSS is enabled, the event, material, learning path and workflow forms offer a **Keywords** picker that searches the entire configured terminology service and accepts free text. TeSS routes recognized topics and operations to their own lists when those fields are available. **Scientific Topics** and **Operations** can also have their own TSS pickers, restricted to descendants of their configured root terms. Existing tags remain visible and removable in their respective groups.
 
+Autocomplete suggestions hide the widget's colored entity-type dots.
+
 Scientific topics on resource pages can show additional term metadata (description, synonyms, IRI and ontology information) in a hover card, using the [TS4NFDI Terminology Service Suite](https://github.com/ts4nfdi/terminology-service-suite) widget library.
 
 This is configured under `tss_widgets` in `config/tess.yml`:

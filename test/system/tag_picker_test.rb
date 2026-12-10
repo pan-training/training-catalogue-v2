@@ -174,7 +174,9 @@ class TagPickerTest < ApplicationSystemTestCase
 
   def choose_term(field, query, label)
     fill_in field, with: query
-    find('[role="option"]', text: label).click
+    option = find('[role="option"]', text: label)
+    assert_no_selector '[role="option"] .euiHealth'
+    option.click
   end
 
   def ols_response(env)
